@@ -1,0 +1,67 @@
+# ============================================================================
+# Taller sobre Agentes - Parte II
+# Entorno poliglota: dos motores SQL de origen y dos motores NoSQL de destino.
+#
+# Levantar:   docker compose up -d
+# Estado:     docker compose ps
+# Apagar:     docker compose down          (conserva los volumenes)
+# Borrar:     docker compose down -v       (borra tambien los datos)
+#
+# Nota: Cassandra tarda entre 40 y 60 segundos en terminar su arranque inicial
+#       antes de aceptar conexiones por el puerto 9042.
+# ============================================================================
+
+services:
+  postgres_validador:
+    image: postgres:16-alpine
+    container_name: pg_validador
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: sandbox
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d sandbox"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mysql_validador:
+    image: mysql:8.0
+    container_name: mysql_validador
+    environment:
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_DATABASE: sandbox
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-psecret"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mongo_destino:
+    image: mongo:7
+    container_name: mongo_destino
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  cassandra_destino:
+    image: cassandra:4.1
+    container_name: cassandra_destino
+    environment:
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 128M
+    ports:
+      - "9042:9042"
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe keyspaces' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 12

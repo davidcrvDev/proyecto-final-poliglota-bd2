@@ -1,3 +1,10 @@
+# Parte I - revisor y corrector de scripts SQL
 sqlglot
 google-genai
 python-dotenv
+
+# Parte II - pipeline poliglota (SQL -> MongoDB + Cassandra)
+psycopg2-binary
+mysql-connector-python
+pymongo
+cassandra-driver
