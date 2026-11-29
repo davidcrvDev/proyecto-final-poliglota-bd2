@@ -1,13 +1,22 @@
-# Taller sobre Agentes — Revisor y corrector de scripts SQL
+# Taller sobre Agentes — De un script SQL a una arquitectura poliglota
 
 **Asignatura:** Base de Datos
 **Institución:** Politécnico Colombiano Jaime Isaza Cadavid
 **Docente:** Manolo Pájaro Borrás
 
-Programa en Python que **detecta el dialecto** de un script SQL (MySQL o PostgreSQL),
-**valida su sintaxis**, lo **formatea**, lo **convierte entre dialectos** y —cuando
-encuentra errores reales— los **corrige automáticamente mediante un agente** apoyado en
-la API de Gemini.
+Proyecto en dos partes, encadenadas en un solo pipeline de agentes:
+
+- **Parte I — `sql_reviewer.py`.** Detecta el dialecto de un script SQL (MySQL o
+  PostgreSQL), valida su sintaxis, lo formatea, lo convierte entre dialectos y
+  —cuando encuentra errores reales— los **corrige automáticamente mediante un
+  agente** apoyado en la API de Gemini.
+- **Parte II — `sql_to_nosql_agent.py`.** Toma ese script ya corregido, lo
+  **despliega en un motor SQL real** sobre Docker, **verifica el esquema contra
+  `information_schema`**, lo **puebla con datos coherentes** respetando la
+  integridad referencial y, a partir de esos datos reales, **modela y puebla
+  MongoDB y Apache Cassandra**.
+
+> ¿Busca solo la parte II? Vaya a la **sección 7**.
 
 ---
 
@@ -220,11 +229,118 @@ Vale la pena conocerlas porque son propias de la herramienta, no del programa:
 
 ---
 
-## 7. Estructura del proyecto
+## 7. Parte II — Pipeline poliglota hacia NoSQL
+
+La segunda parte del taller encadena un **segundo agente** que toma el script ya
+corregido y lo lleva hasta MongoDB y Cassandra pasando por un motor SQL real.
+
+### 7.1 Levantar el entorno
+
+`docker-compose.yml` define cuatro contenedores: dos motores SQL de origen y dos
+motores NoSQL de destino.
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+| Contenedor | Motor | Puerto en el host |
+|---|---|---|
+| `pg_validador` | PostgreSQL 16 | `5433` |
+| `mysql_validador` | MySQL 8.0 | `3307` |
+| `mongo_destino` | MongoDB 7 | `27017` |
+| `cassandra_destino` | Cassandra 4.1 | `9042` |
+
+> **Cassandra tarda entre 40 y 60 segundos** en aceptar conexiones después de
+> arrancar. Espere a que `docker compose ps` la muestre como `healthy`.
+
+Para apagar: `docker compose down` (conserva datos) o `docker compose down -v`
+(borra también los volúmenes).
+
+### 7.2 El flujo completo, encadenando los dos agentes
+
+```bash
+# 1. Agente I + verificación contra el motor real
+python sql_reviewer_docker.py ejemplos/mysql_valido.sql postgres
+
+# 2. Agente II: despliegue, poblado y migración a NoSQL
+python sql_to_nosql_agent.py ejemplos/mysql_valido_corregido.sql postgres 8
+```
+
+El último argumento es cuántos registros se generan por tabla.
+
+### 7.3 `sql_reviewer_docker.py` — el motor como segundo verificador
+
+Esta es la pieza que une las dos partes, y conceptualmente es lo más interesante
+que aporta la parte II:
+
+> `sqlglot` dice *«esto está bien escrito»*.
+> PostgreSQL dice *«esto se puede crear de verdad»*.
+
+La validación de la parte I es **sintáctica**. Un script puede parsear perfecto y
+aun así ser rechazado por el motor: un tipo que no existe, una FK que apunta a una
+tabla inexistente, una longitud inválida. Aquí el verificador del lazo del agente
+deja de ser un parser y pasa a ser **la propia base de datos**:
+
+```
+ejecutar en el motor  →  error real del motor  →  Gemini corrige  →  volver a ejecutar
+```
+
+Cómo se deshacen los cambios de la prueba:
+
+- **PostgreSQL:** el DDL es transaccional, basta con `ROLLBACK`.
+- **MySQL:** el DDL hace *commit* implícito, así que se usa una base de datos
+  temporal (`validacion_tmp`) que se elimina al terminar.
+
+### 7.4 `sql_to_nosql_agent.py` — las tres fases
+
+| Fase | Qué hace | Por qué es confiable |
+|---|---|---|
+| **1** | Despliega el DDL y lee tablas, columnas y FKs desde `information_schema` | No supone el esquema leyendo el texto: **lo consulta al catálogo del motor** |
+| **2** | Gemini genera `INSERT`s realistas; se ejecutan y se vuelven a leer | El prompt exige orden padre → hija para no violar la integridad referencial |
+| **3A** | Modela y puebla **MongoDB** | Embebe relaciones 1:N dentro del documento padre; no copia tabla por tabla |
+| **3B** | Modela y puebla **Cassandra** | Desnormaliza, elimina JOINs y define *partition key* y *clustering columns* |
+
+Al terminar, el programa **vuelve a consultar los tres motores** e imprime cuántas
+filas, documentos y registros quedaron realmente en cada uno. La evidencia no es lo
+que el agente dice que hizo, sino lo que la base de datos responde.
+
+### 7.5 Decisiones que se apartan del enunciado, y por qué
+
+Tres cosas del código del enunciado no funcionan tal cual en un entorno actual:
+
+1. **`cursor.execute(sql, multi=True)`** — el parámetro `multi` fue **eliminado**
+   en `mysql-connector-python` 9.0. Se reemplazó por la función
+   `dividir_sentencias()`, que parte el script por `;` ignorando los que aparecen
+   dentro de cadenas, comentarios o bloques `$$`. La misma función reemplaza el
+   `split(";")` ingenuo que el enunciado usaba para el CQL de Cassandra, que se
+   rompía con cualquier texto que contuviera un punto y coma.
+2. **`gemini-2.5-flash`** — retirado por Google para cuentas nuevas (404).
+3. **Repetibilidad** — el enunciado no limpia el esquema, así que la segunda
+   ejecución falla con *«relation already exists»*. Se añadió `limpiar_esquema()`,
+   que vacía la base `sandbox` de los contenedores desechables antes de desplegar.
+
+### 7.6 Limitaciones de la parte II
+
+- Los contenedores son un **sandbox desechable**. `limpiar_esquema()` borra todo el
+  esquema `public` de la base `sandbox` en cada ejecución: no apunte este programa
+  a una base de datos real.
+- Las credenciales de `docker-compose.yml` (`admin/secret`, `root/secret`) son de
+  laboratorio y están en texto plano a propósito; no sirven para nada fuera de este
+  entorno local.
+- El modelado NoSQL lo propone el modelo y puede variar entre ejecuciones. Lo que
+  **no** varía es que el resultado se inserta de verdad y se cuenta al final.
+
+---
+
+## 8. Estructura del proyecto
 
 ```
 taller-agenteBD2/
-├── sql_reviewer.py              # Programa principal
+├── sql_reviewer.py              # PARTE I  · revisor y corrector con sqlglot + Gemini
+├── sql_reviewer_docker.py       # PARTE II · añade el motor real como 2.º verificador
+├── sql_to_nosql_agent.py        # PARTE II · pipeline SQL -> MongoDB + Cassandra
+├── docker-compose.yml           # PARTE II · PostgreSQL, MySQL, MongoDB y Cassandra
 ├── requirements.txt
 ├── .env.example                 # Plantilla de configuración (sin claves reales)
 ├── .gitignore
@@ -235,7 +351,9 @@ taller-agenteBD2/
 │   ├── mysql_con_errores.sql
 │   └── postgres_con_errores.sql
 ├── docs/
-│   ├── diagrama_flujo.md        # Diagrama del ciclo del agente
-│   └── guion_video.md           # Guion para la sustentación oral
+│   ├── diagrama_flujo.md        # Diagramas de ambos agentes
+│   ├── guion_video.md           # Guion para la sustentación oral
+│   ├── presentacion_sustentacion.pptx
+│   └── presentacion_sustentacion.pdf
 └── salida/                      # Resultados generados (ignorado por git)
 ```

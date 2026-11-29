@@ -4,15 +4,19 @@
 **Lo que se evalúa:** que el programa funcione **y** que usted explique **cómo funciona
 internamente**. La explicación pesa más que la demo.
 
-### Antes de grabar — lista de 6 chequeos
+### Antes de grabar — lista de 8 chequeos
 
 1. Terminal abierta en `C:\Users\USUARIO\taller-agenteBD2`.
 2. Letra de la terminal grande (en Windows Terminal: `Ctrl` + rueda del ratón).
 3. Archivo `.env` con la API Key ya configurada (**no lo muestre en pantalla**).
 4. `python sql_reviewer.py ejemplos\mysql_con_errores.sql` probado una vez, para
    confirmar que hay internet y cuota disponible.
-5. Abiertos en pestañas del editor: `sql_reviewer.py`, `docs/diagrama_flujo.md`.
+5. Abiertos: la **presentación** (`docs/presentacion_sustentacion.pdf`) y, en el
+   editor, `sql_reviewer.py` y `sql_to_nosql_agent.py`.
 6. Cierre Slack, WhatsApp y notificaciones.
+7. **Parte II:** Docker Desktop abierto y `docker compose up -d` ya ejecutado.
+8. **Parte II:** `docker compose ps` mostrando los 4 contenedores en `healthy`.
+   Cassandra tarda entre 40 y 60 segundos: no empiece a grabar antes.
 
 ---
 
@@ -266,3 +270,174 @@ Está contemplado. Durante las pruebas nos respondió un `503` por saturación d
 El manejo de excepciones no aborta: registra el fallo, consume un reintento y vuelve a
 intentar, porque esos errores son temporales. Solo si se agotan los tres intentos
 reporta el fallo.
+
+---
+---
+
+# PARTE II — Pipeline poliglota hacia NoSQL
+
+Continúa el mismo video. Añade entre 6 y 7 minutos.
+
+---
+
+## Minuto 9:30 – 10:30 · Qué añade la parte II
+
+Muestre el diagrama de los dos agentes encadenados (diapositiva de la parte II).
+
+> «Hasta aquí teníamos un agente que corrige SQL. La segunda parte del taller
+> engancha un **segundo agente** que toma ese script ya corregido y lo lleva hasta
+> una arquitectura poliglota completa.
+>
+> Lo despliega en un motor SQL real, verifica el esquema contra el catálogo de la
+> base de datos, lo puebla con datos coherentes respetando las llaves foráneas, y
+> con esos datos reales modela y puebla **MongoDB** y **Apache Cassandra**.
+>
+> Todo corre en Docker: cuatro contenedores.»
+
+```powershell
+docker compose ps
+```
+
+> «PostgreSQL en el 5433, MySQL en el 3307, MongoDB en el 27017 y Cassandra en el
+> 9042. Los cuatro en estado *healthy*. Cassandra es la lenta: tarda casi un minuto
+> en aceptar conexiones.»
+
+---
+
+## Minuto 10:30 – 11:45 · Dos verificadores, no uno *(el concepto clave)*
+
+Muestre la diapositiva de los dos verificadores.
+
+> «Y aquí está el salto conceptual de la segunda parte.
+>
+> En la primera parte, el verificador del lazo del agente era `sqlglot`, un parser.
+> Pero un parser solo valida **sintaxis**. Un script puede estar perfectamente
+> escrito y aun así ser rechazado por el motor: un tipo de dato que no existe, una
+> llave foránea que apunta a una tabla inexistente, una longitud inválida.
+>
+> Así que en la parte II metimos un **segundo verificador**, que es la base de datos
+> misma:
+>
+> **`sqlglot` dice "esto está bien escrito". PostgreSQL dice "esto se puede crear de
+> verdad".**»
+
+```powershell
+python sql_reviewer_docker.py ejemplos\mysql_valido.sql postgres
+```
+
+> «Fíjense en la salida: Verificador 1, sqlglot. Verificador 2, el motor real.
+>
+> Y si el motor lo rechaza, el error **del motor** se le devuelve a Gemini para que
+> corrija, y se vuelve a intentar. Es el mismo lazo de la parte I, pero ahora
+> realimentado con un error mucho más fuerte.
+>
+> Un detalle de implementación que vale la pena: para probar sin ensuciar la base,
+> en PostgreSQL ejecutamos dentro de una transacción y hacemos `ROLLBACK`, porque su
+> DDL **sí** es transaccional. En MySQL eso no sirve, porque el DDL hace *commit*
+> implícito, así que usamos una base temporal que borramos al terminar.»
+
+---
+
+## Minuto 11:45 – 13:15 · Fase 1 — el esquema no se supone, se consulta
+
+```powershell
+python sql_to_nosql_agent.py ejemplos\mysql_valido_corregido.sql postgres 8
+```
+
+Deje correr y vaya narrando. Al aparecer la línea de la Fase 1:
+
+> «Primero limpia el sandbox, para que el pipeline sea repetible. Luego ejecuta el
+> DDL y, lo importante, **lee el esquema desde `information_schema`**.
+>
+> Esto es una decisión de diseño, no un detalle. Lo fácil habría sido adivinar las
+> tablas leyendo el texto del script con expresiones regulares. En vez de eso, le
+> **preguntamos al catálogo del propio motor**: qué tablas quedaron, con qué
+> columnas, de qué tipos y con qué llaves foráneas.
+>
+> El agente trabaja con el esquema **exacto que quedó creado**, no con el que él
+> cree que creó.»
+
+---
+
+## Minuto 13:15 – 14:15 · Fase 2 — poblar sin romper la integridad
+
+> «Ahora Gemini genera los `INSERT`. Y el prompt tiene una regla que es la que
+> evita el desastre: **insertar primero las tablas padre y después las hijas**.
+>
+> Si insertara en cualquier orden, la primera fila hija con una llave foránea
+> apuntando a un padre que todavía no existe haría fallar toda la transacción.
+>
+> Y fíjense que después de insertar, el programa **vuelve a leer** los registros
+> desde la base. No le pasa a MongoDB lo que el modelo *dijo* que insertó: le pasa
+> lo que la base de datos *tiene*.»
+
+---
+
+## Minuto 14:15 – 15:45 · Fase 3 — modelar en cada paradigma, no traducir
+
+> «Y aquí viene lo que diferencia esto de una migración ingenua.
+>
+> Lo fácil sería copiar cada tabla a una colección y cada tabla a una tabla CQL. Eso
+> no es migrar: es calcar un modelo relacional en motores que no son relacionales.
+>
+> **En MongoDB** el prompt le pide que **embeba** las relaciones uno-a-muchos dentro
+> del documento padre cuando tenga sentido semántico. Un pedido con sus ítems
+> adentro, que es como se modela de verdad en Mongo.
+>
+> **En Cassandra** le pide lo contrario: **desnormalizar**. Sin JOINs y sin llaves
+> foráneas, porque Cassandra no los soporta, y definiendo una *partition key* y unas
+> *clustering columns* pensadas para las consultas que uno espera hacer.
+>
+> Son dos paradigmas distintos y el agente modela para cada uno, no traduce.»
+
+---
+
+## Minuto 15:45 – 16:30 · Verificación final y cierre
+
+Muestre el bloque `VERIFICACIÓN FINAL` de la salida.
+
+> «Y para terminar, el programa **vuelve a consultar los tres motores** y cuenta:
+> cuántas filas quedaron en cada tabla SQL, cuántos documentos en cada colección de
+> Mongo, cuántos registros en cada tabla de Cassandra.
+>
+> Eso es lo que cierra la idea de todo el taller: **la evidencia no es lo que el
+> agente dice que hizo, es lo que la base de datos responde cuando se le pregunta.**
+>
+> En la parte I el verificador era un parser. En la parte II son tres motores de
+> base de datos. Y en ambos casos el principio es el mismo: el modelo propone, la
+> herramienta verifica.
+>
+> Muchas gracias.»
+
+---
+
+## Si el docente pregunta — Parte II
+
+**«¿Por qué leer `information_schema` en vez de parsear el script?»**
+Porque el script dice lo que se *pidió* crear; `information_schema` dice lo que
+*quedó* creado. El motor puede normalizar tipos, aplicar valores por defecto o
+rechazar parte del DDL. Solo el catálogo refleja la realidad.
+
+**«¿Por qué MongoDB embebe y Cassandra desnormaliza? ¿No es lo mismo?»**
+No. Embeber es **anidar** un subdocumento dentro del padre, y aprovecha que Mongo lee
+un documento completo de una vez. Desnormalizar en Cassandra es **duplicar** datos en
+varias tablas, una por patrón de consulta, porque Cassandra no hace JOINs y solo
+consulta eficientemente por la *partition key*.
+
+**«¿Qué pasa si se ejecuta dos veces?»**
+Funciona. `limpiar_esquema()` vacía el sandbox SQL, Mongo hace `drop()` de cada
+colección y Cassandra usa `CREATE TABLE IF NOT EXISTS` con inserciones que
+sobrescriben por clave primaria. Sin eso, la segunda corrida fallaría con
+*«relation already exists»*.
+
+**«¿Por qué `multi=True` no aparece en el código, si el enunciado lo usaba?»**
+Porque ese parámetro **fue eliminado** en `mysql-connector-python` 9.0 y nosotros
+tenemos la 26. Lo reemplazamos por una función propia, `dividir_sentencias()`, que
+parte el script por `;` ignorando los que están dentro de cadenas, comentarios o
+bloques `$$`. La misma función reemplaza el `split(";")` del CQL, que se rompía con
+cualquier texto que tuviera un punto y coma.
+
+**«¿Es seguro apuntar esto a una base de datos?»**
+No, y es deliberado: es un **sandbox desechable**. `limpiar_esquema()` borra el
+esquema completo en cada ejecución. Está pensado para los contenedores que crea
+nuestro `docker-compose.yml`, nunca para una base real.
