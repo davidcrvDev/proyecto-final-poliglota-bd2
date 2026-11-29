@@ -71,10 +71,12 @@ Dialecto = Literal["mysql", "postgres"]
 # cambie esta constante por alguno de los alternativos; la logica del agente no
 # depende del modelo, lo que sostiene la calidad es la revalidacion con sqlglot.
 #
-# Alternativas verificadas: "gemini-3.5-flash", "gemini-3.1-flash-lite".
+# Se eligio "gemini-3.5-flash" por latencia medida: en nuestras pruebas
+# "gemini-3.6-flash" tardaba ~40 s por llamada (modelo saturado) frente a ~1.5 s
+# de este. Alternativas verificadas: "gemini-3.6-flash", "gemini-3.1-flash-lite".
 # Para listar los modelos disponibles para su clave:
 #     python -c "from google import genai; [print(m.name) for m in genai.Client().models.list()]"
-MODELO_GEMINI = "gemini-3.6-flash"
+MODELO_GEMINI = "gemini-3.5-flash"
 
 CENTINELA_FIN = "FIN"
 
