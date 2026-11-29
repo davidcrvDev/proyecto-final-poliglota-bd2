@@ -247,6 +247,28 @@ def dividir_sentencias(script: str) -> List[str]:
     return sentencias
 
 
+def ejecutar_drenando(cur, sentencia: str) -> None:
+    """
+    Ejecuta una sentencia consumiendo cualquier resultado que devuelva.
+
+    mysql-connector lanza "Unread result found" al cerrar el cursor si una
+    sentencia produjo un result set que nadie leyo (le pasa, por ejemplo, a
+    USE y a algunas sentencias administrativas).
+    """
+    cur.execute(sentencia)
+    while True:
+        try:
+            if getattr(cur, "with_rows", False):
+                cur.fetchall()
+        except Exception:
+            pass
+        try:
+            if not cur.nextset():
+                break
+        except Exception:
+            break
+
+
 def conectar_sql(dialecto: Dialecto):
     if dialecto == "postgres":
         return psycopg2.connect(**CONFIG_SQL["postgres"])
@@ -278,14 +300,14 @@ def limpiar_esquema(dialecto: Dialecto) -> None:
                 cur.execute("CREATE SCHEMA public;")
         else:
             cur = conn.cursor()
-            cur.execute("SET FOREIGN_KEY_CHECKS = 0;")
+            ejecutar_drenando(cur, "SET FOREIGN_KEY_CHECKS = 0;")
             cur.execute(
                 "SELECT table_name FROM information_schema.tables WHERE table_schema = %s;",
                 (CONFIG_SQL["mysql"]["database"],),
             )
             for (tabla,) in cur.fetchall():
-                cur.execute(f"DROP TABLE IF EXISTS `{tabla}`;")
-            cur.execute("SET FOREIGN_KEY_CHECKS = 1;")
+                ejecutar_drenando(cur, f"DROP TABLE IF EXISTS `{tabla}`;")
+            ejecutar_drenando(cur, "SET FOREIGN_KEY_CHECKS = 1;")
             conn.commit()
             cur.close()
         print(f"[Fase 1] Sandbox de {dialecto.upper()} limpiado (ejecucion repetible).")
@@ -304,7 +326,7 @@ def ejecutar_esquema_sql(sql: str, dialecto: Dialecto) -> None:
         else:
             cur = conn.cursor()
             for sentencia in dividir_sentencias(sql):
-                cur.execute(sentencia)
+                ejecutar_drenando(cur, sentencia)
             conn.commit()
             cur.close()
         print(f"[Fase 1] Esquema SQL ejecutado correctamente en {dialecto.upper()}.")
@@ -406,7 +428,7 @@ def _intentar_insertar(sql_inserts: str, dialecto: Dialecto) -> Tuple[bool, Opti
         conn.autocommit = False
         cur = conn.cursor()
         for sentencia in sentencias:
-            cur.execute(sentencia)
+            ejecutar_drenando(cur, sentencia)
         conn.commit()
         cur.close()
         return True, None, len(sentencias)

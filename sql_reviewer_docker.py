@@ -46,7 +46,7 @@ from sql_reviewer import (
     formatear_sql,
     validar_sql,
 )
-from sql_to_nosql_agent import CONFIG_SQL, dividir_sentencias
+from sql_to_nosql_agent import CONFIG_SQL, dividir_sentencias, ejecutar_drenando
 
 BD_TEMPORAL_MYSQL = "validacion_tmp"
 MAX_INTENTOS_MOTOR = 3
@@ -83,18 +83,18 @@ def verificar_en_mysql(sql: str) -> Tuple[bool, Optional[str]]:
 
     cur = conn.cursor()
     try:
-        cur.execute(f"DROP DATABASE IF EXISTS {BD_TEMPORAL_MYSQL};")
-        cur.execute(f"CREATE DATABASE {BD_TEMPORAL_MYSQL};")
-        cur.execute(f"USE {BD_TEMPORAL_MYSQL};")
+        ejecutar_drenando(cur, f"DROP DATABASE IF EXISTS {BD_TEMPORAL_MYSQL};")
+        ejecutar_drenando(cur, f"CREATE DATABASE {BD_TEMPORAL_MYSQL};")
+        ejecutar_drenando(cur, f"USE {BD_TEMPORAL_MYSQL};")
         for sentencia in dividir_sentencias(sql):
-            cur.execute(sentencia)
+            ejecutar_drenando(cur, sentencia)
         conn.commit()
         return True, None
     except Exception as e:
         return False, str(e).strip()
     finally:
         try:
-            cur.execute(f"DROP DATABASE IF EXISTS {BD_TEMPORAL_MYSQL};")
+            ejecutar_drenando(cur, f"DROP DATABASE IF EXISTS {BD_TEMPORAL_MYSQL};")
             conn.commit()
         except Exception:
             pass
