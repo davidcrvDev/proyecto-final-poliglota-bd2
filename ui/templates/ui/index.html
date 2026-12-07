@@ -1,0 +1,138 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pipeline Poliglota con Agentes de IA · Bases de Datos II</title>
+  <link rel="stylesheet" href="{% static 'ui/estilos.css' %}">
+</head>
+<body>
+{% csrf_token %}
+
+<header class="cabecera">
+  <div class="titulo">
+    <h1>Persistencia Políglota con Agentes de IA</h1>
+    <p>SQL (MySQL / PostgreSQL) → MongoDB · Cassandra · Neo4j &nbsp;·&nbsp;
+       Bases de Datos II — Politécnico Colombiano Jaime Isaza Cadavid</p>
+  </div>
+  <div class="semaforo" id="semaforo">
+    <span class="chip pendiente">comprobando motores…</span>
+  </div>
+</header>
+
+<main class="tablero">
+
+  <!-- ========== COLUMNA IZQUIERDA: ENTRADA ========== -->
+  <section class="panel panel-entrada">
+    <h2>1 · Script SQL</h2>
+
+    <div class="fila">
+      <label class="boton-archivo">
+        <input type="file" id="archivo" accept=".sql,text/plain" hidden>
+        Cargar archivo .sql
+      </label>
+      <select id="ejemplos" title="Scripts de prueba incluidos">
+        <option value="">— o elige un ejemplo —</option>
+      </select>
+    </div>
+
+    <p class="nombre-archivo" id="nombreArchivo">Ningún script cargado todavía.</p>
+
+    <textarea id="sqlOriginal" spellcheck="false"
+              placeholder="Pega aquí tu script SQL, o cárgalo desde un archivo…"></textarea>
+
+    <h2>2 · Parámetros</h2>
+    <div class="fila parametros">
+      <div class="campo">
+        <label for="registros">Registros sintéticos por tabla</label>
+        <input type="number" id="registros" value="5"
+               min="{{ min_registros }}" max="{{ max_registros }}" step="1">
+        <small>Rango permitido: {{ min_registros }} a {{ max_registros }}</small>
+        <p class="error-campo" id="errorRegistros"></p>
+      </div>
+      <div class="campo">
+        <label for="dialecto">Motor de origen</label>
+        <select id="dialecto">
+          <option value="">Detección automática</option>
+          <option value="mysql">Forzar MySQL</option>
+          <option value="postgres">Forzar PostgreSQL</option>
+        </select>
+        <small>El agente lo detecta solo; forzarlo es solo para pruebas.</small>
+      </div>
+    </div>
+
+    <h2>3 · Ejecución</h2>
+    <button class="boton-principal" id="btnEjecutar">▶ Ejecutar flujo completo (6 fases)</button>
+
+    <details class="por-fases">
+      <summary>Ejecutar fases sueltas</summary>
+      <div class="fases-lista">
+        {% for numero, nombre in fases.items %}
+        <label class="fase-check">
+          <input type="checkbox" class="chk-fase" value="{{ numero }}">
+          <span><b>{{ numero }}</b> · {{ nombre }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      <button class="boton-secundario" id="btnFases">Ejecutar las fases marcadas</button>
+      <p class="aviso">Las fases dependen de la anterior: la 3 necesita que la 2 haya corrido en esta misma ejecución.</p>
+    </details>
+  </section>
+
+  <!-- ========== COLUMNA DERECHA: EJECUCIÓN Y AUDITORÍA ========== -->
+  <section class="panel panel-salida">
+    <div class="barra-estado">
+      <div class="progreso-contenedor">
+        <div class="progreso" id="barraProgreso"></div>
+      </div>
+      <div class="estado-texto">
+        <span id="faseActual">En espera</span>
+        <span class="separador">·</span>
+        <span id="porcentaje">0%</span>
+        <span class="separador">·</span>
+        <span id="proveedorIA" class="proveedor">IA: —</span>
+      </div>
+    </div>
+
+    <div class="pestanas">
+      <button class="pestana activa" data-vista="consola">Consola de eventos</button>
+      <button class="pestana" data-vista="deteccion">Detección</button>
+      <button class="pestana" data-vista="sql">SQL original / corregido</button>
+      <button class="pestana" data-vista="esquema">Esquema (PK / FK)</button>
+      <button class="pestana" data-vista="poblado">Poblado</button>
+      <button class="pestana" data-vista="nosql">Modelado NoSQL</button>
+    </div>
+
+    <div class="vista activa" id="vista-consola">
+      <div class="consola" id="consola">
+        <p class="linea info">Esperando a que lances el flujo…</p>
+      </div>
+    </div>
+
+    <div class="vista" id="vista-deteccion"><p class="vacio">Sin datos todavía.</p></div>
+
+    <div class="vista" id="vista-sql">
+      <div class="acciones-sql">
+        <a class="boton-secundario" id="btnDescargar" href="#" style="display:none">⬇ Descargar script corregido</a>
+      </div>
+      <div class="comparador">
+        <div><h3>Original</h3><pre id="sqlAntes" class="codigo"></pre></div>
+        <div><h3>Corregido y verificado</h3><pre id="sqlDespues" class="codigo"></pre></div>
+      </div>
+    </div>
+
+    <div class="vista" id="vista-esquema"><p class="vacio">Sin datos todavía.</p></div>
+    <div class="vista" id="vista-poblado"><p class="vacio">Sin datos todavía.</p></div>
+    <div class="vista" id="vista-nosql"><p class="vacio">Sin datos todavía.</p></div>
+  </section>
+</main>
+
+<footer class="pie">
+  <span>MongoDB: <code>{{ mongo_db }}</code></span>
+  <span>Cassandra keyspace: <code>{{ cassandra_keyspace }}</code></span>
+  <span>Neo4j Browser: <a href="{{ neo4j_browser }}" target="_blank" rel="noopener">{{ neo4j_browser }}</a></span>
+</footer>
+
+<script src="{% static 'ui/app.js' %}"></script>
+</body>
+</html>

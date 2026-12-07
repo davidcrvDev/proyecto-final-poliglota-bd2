@@ -1,10 +1,25 @@
-# Parte I - revisor y corrector de scripts SQL
-sqlglot
-google-genai
-python-dotenv
+# =============================================================================
+# Proyecto Final - Persistencia Poliglota con Agentes de IA
+# =============================================================================
 
-# Parte II - pipeline poliglota (SQL -> MongoDB + Cassandra)
-psycopg2-binary
-mysql-connector-python
-pymongo
-cassandra-driver
+# --- Interfaz web (CAPA 1) ---
+Django>=5.0,<6.0
+
+# --- Agentes de IA (CAPA 2) ---
+sqlglot>=25.0              # capa determinista: parseo, validacion, transpilacion
+google-genai>=1.0          # proveedor Gemini de la cascada llm.py
+python-dotenv>=1.0         # carga del .env
+
+# --- Conexiones a los cinco motores (CAPA 3) ---
+psycopg2-binary>=2.9       # PostgreSQL
+mysql-connector-python>=9  # MySQL
+pymongo>=4.6               # MongoDB
+cassandra-driver>=3.29     # Apache Cassandra
+neo4j>=5.20                # Neo4j
+
+# --- Proveedores de respaldo de la cascada (opcionales) ---
+# La arquitectura de agentes/llm.py ya los contempla. Para activarlos,
+# descomente la linea que corresponda, escriba el metodo _invocar() de su clase
+# y anada el proveedor a LLM_PROVIDERS en el .env.
+# requests>=2.31           # ProveedorOpenRouter
+# anthropic>=0.40          # ProveedorAnthropic

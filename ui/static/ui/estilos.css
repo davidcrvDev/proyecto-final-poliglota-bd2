@@ -1,0 +1,247 @@
+/* ------------------------------------------------------------------
+   Interfaz del pipeline poliglota - Bases de Datos II
+   ------------------------------------------------------------------ */
+:root {
+  --fondo:        #0f1420;
+  --fondo-panel:  #161d2d;
+  --fondo-hueco:  #0b1018;
+  --borde:        #263247;
+  --texto:        #dbe3f0;
+  --texto-tenue:  #8b9ab4;
+  --acento:       #4da3ff;
+  --ok:           #3fcf8e;
+  --warn:         #f0b429;
+  --error:        #ff6b6b;
+  --fase:         #b490ff;
+  --radio:        10px;
+  --mono: "Cascadia Code", "Consolas", "SF Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---------- Cabecera ---------- */
+.cabecera {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 24px; flex-wrap: wrap;
+  padding: 18px 26px;
+  background: linear-gradient(135deg, #16203a, #121829);
+  border-bottom: 1px solid var(--borde);
+}
+.titulo h1 { margin: 0; font-size: 20px; letter-spacing: .2px; }
+.titulo p  { margin: 4px 0 0; color: var(--texto-tenue); font-size: 12.5px; }
+
+.semaforo { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 11px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600;
+  border: 1px solid var(--borde); background: var(--fondo-hueco);
+}
+.chip::before { content: "●"; font-size: 9px; }
+.chip.ok       { color: var(--ok);        border-color: #1d5c42; }
+.chip.caido    { color: var(--error);     border-color: #5c2525; }
+.chip.pendiente{ color: var(--texto-tenue); }
+.chip.ia       { color: var(--fase);      border-color: #44346b; }
+
+/* ---------- Tablero ---------- */
+.tablero {
+  display: grid;
+  grid-template-columns: minmax(340px, 420px) 1fr;
+  gap: 18px; padding: 18px 26px;
+  align-items: start;
+}
+@media (max-width: 1100px) { .tablero { grid-template-columns: 1fr; } }
+
+.panel {
+  background: var(--fondo-panel);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 18px;
+}
+.panel h2 {
+  font-size: 12px; text-transform: uppercase; letter-spacing: 1.1px;
+  color: var(--texto-tenue); margin: 18px 0 10px; font-weight: 700;
+}
+.panel h2:first-child { margin-top: 0; }
+
+.fila { display: flex; gap: 10px; flex-wrap: wrap; }
+.fila > * { flex: 1 1 150px; }
+
+/* ---------- Controles ---------- */
+input[type="number"], select, textarea, .boton-archivo {
+  background: var(--fondo-hueco);
+  border: 1px solid var(--borde);
+  color: var(--texto);
+  border-radius: 7px;
+  padding: 9px 11px;
+  font-family: inherit; font-size: 13px;
+  width: 100%;
+}
+textarea {
+  min-height: 190px; resize: vertical;
+  font-family: var(--mono); font-size: 12px; line-height: 1.45;
+  white-space: pre; overflow-wrap: normal; overflow-x: auto;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--acento);
+  box-shadow: 0 0 0 3px rgba(77,163,255,.14);
+}
+.boton-archivo {
+  display: block; text-align: center; cursor: pointer;
+  font-weight: 600; transition: border-color .15s, color .15s;
+}
+.boton-archivo:hover { border-color: var(--acento); color: var(--acento); }
+
+.nombre-archivo { color: var(--texto-tenue); font-size: 12px; margin: 10px 0; }
+.campo label { display: block; font-size: 12px; margin-bottom: 5px; color: var(--texto-tenue); }
+.campo small { display: block; color: #6b7a94; font-size: 11px; margin-top: 4px; }
+.parametros > .campo { flex: 1 1 160px; }
+.error-campo { color: var(--error); font-size: 11.5px; margin: 5px 0 0; min-height: 14px; }
+
+.boton-principal, .boton-secundario {
+  display: block; width: 100%; cursor: pointer;
+  border-radius: 8px; padding: 11px 14px;
+  font-family: inherit; font-size: 13.5px; font-weight: 700;
+  border: 1px solid transparent; transition: filter .15s, opacity .15s;
+  text-align: center; text-decoration: none;
+}
+.boton-principal { background: var(--acento); color: #06101f; }
+.boton-secundario {
+  background: transparent; color: var(--texto);
+  border-color: var(--borde); font-weight: 600; margin-top: 10px;
+}
+.boton-principal:hover, .boton-secundario:hover { filter: brightness(1.12); }
+.boton-principal:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+.por-fases { margin-top: 14px; }
+.por-fases summary {
+  cursor: pointer; color: var(--texto-tenue); font-size: 12.5px;
+  padding: 6px 0; user-select: none;
+}
+.fases-lista { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.fase-check {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12.5px; color: var(--texto-tenue); cursor: pointer;
+}
+.fase-check b { color: var(--acento); }
+.aviso { color: #6b7a94; font-size: 11px; margin: 8px 0 0; }
+
+/* ---------- Barra de estado ---------- */
+.barra-estado { margin-bottom: 14px; }
+.progreso-contenedor {
+  height: 7px; background: var(--fondo-hueco);
+  border-radius: 99px; overflow: hidden; border: 1px solid var(--borde);
+}
+.progreso {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--acento), var(--fase));
+  transition: width .4s ease;
+}
+.estado-texto {
+  display: flex; gap: 9px; align-items: center; flex-wrap: wrap;
+  margin-top: 8px; font-size: 12px; color: var(--texto-tenue);
+}
+.separador { opacity: .4; }
+.proveedor { color: var(--fase); font-weight: 600; }
+
+/* ---------- Pestañas ---------- */
+.pestanas {
+  display: flex; gap: 4px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--borde); margin-bottom: 14px;
+}
+.pestana {
+  background: none; border: none; cursor: pointer;
+  color: var(--texto-tenue); font-family: inherit; font-size: 12.5px;
+  padding: 9px 13px; border-bottom: 2px solid transparent;
+  font-weight: 600; transition: color .15s, border-color .15s;
+}
+.pestana:hover { color: var(--texto); }
+.pestana.activa { color: var(--acento); border-bottom-color: var(--acento); }
+
+.vista { display: none; }
+.vista.activa { display: block; }
+.vacio { color: #6b7a94; font-style: italic; padding: 18px 0; }
+
+/* ---------- Consola ---------- */
+.consola {
+  background: var(--fondo-hueco);
+  border: 1px solid var(--borde); border-radius: 8px;
+  padding: 12px 14px;
+  height: 520px; overflow-y: auto;
+  font-family: var(--mono); font-size: 12px; line-height: 1.65;
+}
+.consola .linea { margin: 0; white-space: pre-wrap; word-break: break-word; }
+.consola .hora  { color: #55658099; margin-right: 8px; }
+.linea.info  { color: var(--texto); }
+.linea.ok    { color: var(--ok); }
+.linea.warn  { color: var(--warn); }
+.linea.error { color: var(--error); font-weight: 600; }
+.linea.fase  {
+  color: var(--fase); font-weight: 700;
+  margin-top: 10px; padding-top: 8px; border-top: 1px dashed #2b3550;
+}
+
+/* ---------- Tablas de auditoría ---------- */
+table.auditoria {
+  width: 100%; border-collapse: collapse; margin: 6px 0 20px; font-size: 12.5px;
+}
+table.auditoria th, table.auditoria td {
+  text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--borde);
+}
+table.auditoria th {
+  color: var(--texto-tenue); font-size: 11px;
+  text-transform: uppercase; letter-spacing: .6px;
+}
+table.auditoria tr:hover td { background: #1b2434; }
+td.num, th.num { text-align: right; font-family: var(--mono); }
+.si { color: var(--ok); font-weight: 700; }
+.no { color: var(--error); font-weight: 700; }
+
+.bloque { margin-bottom: 22px; }
+.bloque h3 {
+  font-size: 13px; margin: 0 0 8px;
+  color: var(--acento); display: flex; align-items: center; gap: 8px;
+}
+.justificacion {
+  background: var(--fondo-hueco); border-left: 3px solid var(--fase);
+  border-radius: 0 7px 7px 0; padding: 11px 14px; margin: 8px 0 14px;
+  color: var(--texto-tenue); font-size: 12.5px;
+}
+.marcador {
+  display: inline-block; padding: 2px 9px; border-radius: 99px;
+  font-size: 11px; font-weight: 700; background: var(--fondo-hueco);
+  border: 1px solid var(--borde);
+}
+.marcador.ganador { color: var(--ok); border-color: #1d5c42; }
+
+/* ---------- Comparador de SQL ---------- */
+.acciones-sql { margin-bottom: 10px; }
+.acciones-sql .boton-secundario { width: auto; display: inline-block; margin: 0; }
+.comparador { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 900px) { .comparador { grid-template-columns: 1fr; } }
+.comparador h3 { font-size: 12px; color: var(--texto-tenue); margin: 0 0 7px; }
+pre.codigo {
+  background: var(--fondo-hueco); border: 1px solid var(--borde);
+  border-radius: 8px; padding: 12px;
+  font-family: var(--mono); font-size: 11.5px; line-height: 1.55;
+  max-height: 480px; overflow: auto; margin: 0;
+  white-space: pre; color: var(--texto);
+}
+
+/* ---------- Pie ---------- */
+.pie {
+  display: flex; gap: 22px; flex-wrap: wrap;
+  padding: 14px 26px; border-top: 1px solid var(--borde);
+  color: var(--texto-tenue); font-size: 11.5px;
+}
+.pie code { color: var(--acento); font-family: var(--mono); }
+.pie a { color: var(--acento); }

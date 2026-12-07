@@ -1,16 +1,28 @@
 # Claves y secretos -- NUNCA deben subirse al repositorio
 .env
+*.key
+*.pem
 
-# Resultados generados en tiempo de ejecucion
-salida/
-*_corregido.sql
+# Entorno virtual
+.venv/
+venv/
+env/
 
 # Python
 __pycache__/
 *.py[cod]
 *.egg-info/
-.venv/
-venv/
+.pytest_cache/
+
+# Django
+staticfiles/
+*.sqlite3
+db.sqlite3
+
+# Resultados y temporales generados durante las pruebas
+salida/
+*_corregido.sql
+evidencias/*.tmp
 
 # Empaquetado de la entrega
 *.zip
@@ -18,6 +30,7 @@ venv/
 # Sistema operativo / editores
 Thumbs.db
 desktop.ini
+.DS_Store
 .vscode/
 .idea/
 

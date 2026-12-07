@@ -1,67 +1,174 @@
-# ============================================================================
-# Taller sobre Agentes - Parte II
-# Entorno poliglota: dos motores SQL de origen y dos motores NoSQL de destino.
+﻿# =============================================================================
+# Proyecto Final - Persistencia Poliglota con Agentes de IA
+# Bases de Datos II - Politecnico Colombiano Jaime Isaza Cadavid
 #
-# Levantar:   docker compose up -d
-# Estado:     docker compose ps
-# Apagar:     docker compose down          (conserva los volumenes)
-# Borrar:     docker compose down -v       (borra tambien los datos)
+# SEIS servicios: los cinco motores que exige la guia + la aplicacion Django.
+# Un companero solo necesita Docker:
 #
-# Nota: Cassandra tarda entre 40 y 60 segundos en terminar su arranque inicial
-#       antes de aceptar conexiones por el puerto 9042.
-# ============================================================================
+#     copy .env.example .env     (y pegar su GEMINI_API_KEY)
+#     docker compose up -d --build
+#     abrir http://localhost:8000
+#
+# No hace falta Python, ni pip, ni instalar nada mas.
+#
+#   docker compose ps        ver el estado (esperar a que todos digan healthy)
+#   docker compose logs -f app
+#   docker compose down      apagar conservando los datos
+#   docker compose down -v   apagar borrando tambien los volumenes
+#
+# Nota: Cassandra tarda entre 40 y 90 segundos en aceptar conexiones la primera
+# vez. El servicio 'app' espera a que todos los motores esten healthy, asi que
+# no arranca antes de tiempo.
+# =============================================================================
 
 services:
+
+  # ------------------------------------------------------------------ SQL ---
   postgres_validador:
     image: postgres:16-alpine
-    container_name: pg_validador
+    container_name: bd2_postgres
     environment:
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: secret
-      POSTGRES_DB: sandbox
+      POSTGRES_USER: ${PG_USER:-admin}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-secret}
+      POSTGRES_DB: ${PG_DB:-sandbox}
     ports:
       - "5433:5432"
+    volumes:
+      - datos_postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U admin -d sandbox"]
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-admin} -d ${PG_DB:-sandbox}"]
       interval: 10s
       timeout: 5s
       retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 512M
 
   mysql_validador:
     image: mysql:8.0
-    container_name: mysql_validador
+    container_name: bd2_mysql
     environment:
-      MYSQL_ROOT_PASSWORD: secret
-      MYSQL_DATABASE: sandbox
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-secret}
+      MYSQL_DATABASE: ${MYSQL_DB:-sandbox}
     ports:
       - "3307:3306"
+    volumes:
+      - datos_mysql:/var/lib/mysql
+    command: --innodb-buffer-pool-size=128M
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-psecret"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-p${MYSQL_PASSWORD:-secret}"]
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 12
+    deploy:
+      resources:
+        limits:
+          memory: 768M
 
+  # -------------------------------------------------------------- DOCUMENTAL -
   mongo_destino:
     image: mongo:7
-    container_name: mongo_destino
+    container_name: bd2_mongo
     ports:
       - "27017:27017"
+    volumes:
+      - datos_mongo:/data/db
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
       interval: 10s
       timeout: 5s
       retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 512M
 
+  # ----------------------------------------------------------------- COLUMNAR -
   cassandra_destino:
     image: cassandra:4.1
-    container_name: cassandra_destino
+    container_name: bd2_cassandra
     environment:
+      # Topes explicitos: sin esto Cassandra toma 1/4 de la RAM del equipo y un
+      # companero con 8 GB no puede levantar los cinco motores a la vez.
       MAX_HEAP_SIZE: 512M
       HEAP_NEWSIZE: 128M
+      CASSANDRA_CLUSTER_NAME: ClusterProyectoBD2
     ports:
       - "9042:9042"
+    volumes:
+      - datos_cassandra:/var/lib/cassandra
     healthcheck:
       test: ["CMD-SHELL", "cqlsh -e 'describe keyspaces' || exit 1"]
       interval: 15s
       timeout: 10s
-      retries: 12
+      retries: 20
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1200M
+
+  # ------------------------------------------------------------------ GRAFOS -
+  neo4j_destino:
+    image: neo4j:5-community
+    container_name: bd2_neo4j
+    environment:
+      NEO4J_AUTH: ${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:-proyectobd2}
+      NEO4J_server_memory_heap_initial__size: 256M
+      NEO4J_server_memory_heap_max__size: 512M
+      NEO4J_server_memory_pagecache_size: 256M
+    ports:
+      - "7474:7474"   # Neo4j Browser (inspeccion visual del grafo)
+      - "7687:7687"   # protocolo bolt
+    volumes:
+      - datos_neo4j:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:7474 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+
+  # ------------------------------------------------------- APLICACION DJANGO -
+  app:
+    build: .
+    container_name: bd2_app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      # Dentro de la red del compose los motores se alcanzan por NOMBRE DE
+      # SERVICIO y por su puerto INTERNO, no por 127.0.0.1 ni por los puertos
+      # publicados al host. Estas variables sobrescriben los valores por
+      # defecto de db/conexiones.py, que son los de ejecucion local.
+      PG_HOST: postgres_validador
+      PG_PORT: "5432"
+      MYSQL_HOST: mysql_validador
+      MYSQL_PORT: "3306"
+      MONGO_URI: mongodb://mongo_destino:27017/
+      CASSANDRA_HOSTS: cassandra_destino
+      CASSANDRA_PORT: "9042"
+      NEO4J_URI: bolt://neo4j_destino:7687
+      NEO4J_BROWSER: http://localhost:7474
+      DJANGO_ALLOWED_HOSTS: "*"
+      PYTHONUNBUFFERED: "1"
+    depends_on:
+      postgres_validador:  { condition: service_healthy }
+      mysql_validador:     { condition: service_healthy }
+      mongo_destino:       { condition: service_healthy }
+      cassandra_destino:   { condition: service_healthy }
+      neo4j_destino:       { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  datos_postgres:
+  datos_mysql:
+  datos_mongo:
+  datos_cassandra:
+  datos_neo4j:
