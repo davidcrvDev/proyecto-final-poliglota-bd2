@@ -15,9 +15,8 @@ califica ("diseno CQL valido en Cassandra (claves de particion)").
 import json
 from typing import Any, Dict, List
 
-from agentes import llm
+from agentes.dialogo import generar_json
 from db.conexiones import CASSANDRA_KEYSPACE, conectar_cassandra
-from db.sqltools import extraer_json
 
 
 def _prompt(esquema: Dict[str, Any], datos: Dict[str, List[Dict[str, Any]]]) -> str:
@@ -61,7 +60,9 @@ def migrar(
         if emitir:
             emitir(mensaje, nivel)
 
-    diseno = extraer_json(llm.generar(_prompt(esquema, datos)))
+    diseno = generar_json(
+        _prompt(esquema, datos), emitir=emitir, claves_requeridas=["sentencias"]
+    )
 
     sentencias: List[str] = diseno.get("sentencias", []) or []
     justificacion = diseno.get("justificacion", "")

@@ -32,12 +32,22 @@ Dialecto = str
 MAX_INTENTOS_MOTOR = 3
 
 
+ESQUEMA_TEMPORAL_PG = "verificacion_tmp"
+
+
 def verificar_en_postgres(sql: str) -> Tuple[bool, Optional[str]]:
     """
     Ejecuta el DDL dentro de una transaccion y la deshace con ROLLBACK.
 
     Nada de lo que se cree aqui sobrevive: es una prueba en seco contra el
     motor de verdad.
+
+    La prueba corre dentro de un ESQUEMA TEMPORAL propio, no sobre 'public'.
+    Hace falta porque si no, en la segunda corrida del mismo script el motor
+    responderia 'relation "x" already exists' por las tablas que dejo la
+    corrida anterior. Ese error no es culpa del script, pero el agente lo
+    tomaria como tal y "corregiria" algo que no estaba roto. Aislar la prueba
+    deja el veredicto limpio: solo falla si el script realmente esta mal.
     """
     try:
         conn = conectar_sql("postgres")
@@ -47,9 +57,12 @@ def verificar_en_postgres(sql: str) -> Tuple[bool, Optional[str]]:
     try:
         conn.autocommit = False
         with conn.cursor() as cur:
+            cur.execute(f"DROP SCHEMA IF EXISTS {ESQUEMA_TEMPORAL_PG} CASCADE;")
+            cur.execute(f"CREATE SCHEMA {ESQUEMA_TEMPORAL_PG};")
+            cur.execute(f"SET LOCAL search_path TO {ESQUEMA_TEMPORAL_PG};")
             for sentencia in dividir_sentencias(sql):
                 cur.execute(sentencia)
-        conn.rollback()          # <-- la prueba se deshace
+        conn.rollback()          # <-- deshace el esquema entero y su contenido
         return True, None
     except Exception as e:
         conn.rollback()

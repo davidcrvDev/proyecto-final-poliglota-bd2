@@ -17,9 +17,8 @@ Criterio que se le pide al agente:
 import json
 from typing import Any, Dict, List
 
-from agentes import llm
+from agentes.dialogo import generar_json
 from db.conexiones import MONGO_DB_NAME, conectar_mongo
-from db.sqltools import extraer_json
 
 
 def _prompt(esquema: Dict[str, Any], datos: Dict[str, List[Dict[str, Any]]]) -> str:
@@ -60,8 +59,9 @@ def migrar(
         if emitir:
             emitir(mensaje, nivel)
 
-    respuesta = llm.generar(_prompt(esquema, datos))
-    diseno = extraer_json(respuesta)
+    diseno = generar_json(
+        _prompt(esquema, datos), emitir=emitir, claves_requeridas=["colecciones"]
+    )
 
     colecciones: Dict[str, List[Dict[str, Any]]] = diseno.get("colecciones", {}) or {}
     justificacion = diseno.get("justificacion", "")
@@ -71,8 +71,15 @@ def migrar(
     resumen: List[Dict[str, Any]] = []
     try:
         db = cliente[MONGO_DB_NAME]
+
+        # Sandbox repetible: se vacia la base ENTERA, no solo las colecciones
+        # que esta corrida va a escribir. Si solo se borraran esas, una
+        # coleccion de una corrida anterior con otro esquema sobreviviria y
+        # falsearia la evidencia final. Cassandra y Neo4j hacen lo mismo.
+        for previa in db.list_collection_names():
+            db[previa].drop()
+
         for nombre, documentos in colecciones.items():
-            db[nombre].drop()                      # sandbox repetible
             documentos = documentos or []
             if documentos:
                 db[nombre].insert_many(documentos)

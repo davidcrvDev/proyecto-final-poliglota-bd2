@@ -25,12 +25,52 @@ def serializar_valor(valor: Any) -> Any:
 
 
 def extraer_json(texto: str) -> Any:
-    """Extrae un bloque JSON limpio desde la respuesta de un modelo."""
+    """
+    Extrae un objeto JSON desde la respuesta de un modelo, tolerando los
+    adornos tipicos con los que suele envolverlo.
+
+    Se intenta, en orden:
+      1. El contenido de un bloque ```json ... ```
+      2. El texto tal cual
+      3. El fragmento entre la primera '{' y la ultima '}' (o '[' y ']'),
+         por si el modelo antepuso una frase de cortesia
+      4. Lo mismo, pero quitando las comas colgantes antes de } o ]
+
+    Si nada funciona se lanza ValueError con un extracto de lo recibido, para
+    que el agente pueda realimentar el problema en el reintento.
+    """
     import json
 
-    match = re.search(r"```(?:json)?\s*(.*?)```", texto, re.IGNORECASE | re.DOTALL)
-    crudo = match.group(1).strip() if match else texto.strip()
-    return json.loads(crudo)
+    candidatos = []
+
+    bloque = re.search(r"```(?:json)?\s*(.*?)```", texto, re.IGNORECASE | re.DOTALL)
+    if bloque:
+        candidatos.append(bloque.group(1).strip())
+
+    candidatos.append((texto or "").strip())
+
+    for apertura, cierre in (("{", "}"), ("[", "]")):
+        ini, fin = texto.find(apertura), texto.rfind(cierre)
+        if ini != -1 and fin > ini:
+            candidatos.append(texto[ini:fin + 1])
+
+    for crudo in list(candidatos):
+        if crudo:
+            candidatos.append(re.sub(r",\s*([}\]])", r"\1", crudo))
+
+    for crudo in candidatos:
+        if not crudo:
+            continue
+        try:
+            return json.loads(crudo)
+        except (json.JSONDecodeError, ValueError):
+            continue
+
+    extracto = (texto or "")[:300].replace("\n", " ")
+    raise ValueError(
+        f"La respuesta no contiene un JSON valido. Se recibieron "
+        f"{len(texto or '')} caracteres. Inicio: {extracto!r}"
+    )
 
 
 def extraer_bloque_codigo(texto: str, lenguaje: str = "sql") -> str:

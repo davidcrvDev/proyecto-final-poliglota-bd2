@@ -231,6 +231,47 @@ class TestRangoRegistros(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
+class TestExtraerJSON(unittest.TestCase):
+    """
+    Regresion de un bug real: la fase 5 se cayo con
+    'Expecting value: line 1 column 1' porque el modelo envolvio el JSON.
+
+    Un modelo devuelve JSON perfecto en una corrida y en la siguiente le
+    antepone una frase. En una sustentacion en vivo eso no puede tumbar el
+    pipeline.
+    """
+
+    def test_json_pelado(self):
+        from db.sqltools import extraer_json
+        self.assertEqual(extraer_json('{"a": 1}'), {"a": 1})
+
+    def test_json_en_bloque_markdown(self):
+        from db.sqltools import extraer_json
+        self.assertEqual(extraer_json('```json\n{"a": 1}\n```'), {"a": 1})
+
+    def test_json_con_prosa_alrededor(self):
+        from db.sqltools import extraer_json
+        texto = 'Claro, aqui tienes el diseno:\n{"a": 1, "b": [2,3]}\nEspero que sirva.'
+        self.assertEqual(extraer_json(texto), {"a": 1, "b": [2, 3]})
+
+    def test_json_con_coma_colgante(self):
+        from db.sqltools import extraer_json
+        self.assertEqual(extraer_json('{"a": 1, "b": [1, 2,], }'), {"a": 1, "b": [1, 2]})
+
+    def test_respuesta_vacia_lanza_error_con_diagnostico(self):
+        from db.sqltools import extraer_json
+        with self.assertRaises(ValueError) as ctx:
+            extraer_json("")
+        self.assertIn("JSON valido", str(ctx.exception))
+
+    def test_prosa_pura_lanza_error_con_extracto(self):
+        from db.sqltools import extraer_json
+        with self.assertRaises(ValueError) as ctx:
+            extraer_json("Lo siento, no puedo ayudarte con eso.")
+        self.assertIn("Lo siento", str(ctx.exception))
+
+
+# ---------------------------------------------------------------------------
 class TestValoresNeo4j(unittest.TestCase):
     """
     Regresion de un bug real encontrado en la primera corrida completa.

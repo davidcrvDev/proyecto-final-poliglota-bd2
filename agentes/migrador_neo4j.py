@@ -22,9 +22,8 @@ import json
 import re
 from typing import Any, Dict, List, Optional
 
-from agentes import llm
+from agentes.dialogo import generar_json
 from db.conexiones import NEO4J_BROWSER, conectar_neo4j
-from db.sqltools import extraer_json
 
 
 def _identificador(texto: str, por_defecto: str = "Entidad") -> str:
@@ -106,7 +105,7 @@ def migrar(
         if emitir:
             emitir(mensaje, nivel)
 
-    diseno = extraer_json(llm.generar(_prompt(esquema)))
+    diseno = generar_json(_prompt(esquema), emitir=emitir, claves_requeridas=["nodos"])
     justificacion = diseno.get("justificacion", "")
 
     etiquetas: Dict[str, str] = {}
