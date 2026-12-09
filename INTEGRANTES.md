@@ -18,4 +18,10 @@
 
 Guion de voz sincronizado: [`docs/guion_video.md`](docs/guion_video.md)
 
-**Informe técnico de evidencias:** [`docs/informe_tecnico.md`](docs/informe_tecnico.md)
+**Informe técnico de evidencias:**
+[`docs/informe_tecnico.pdf`](docs/informe_tecnico.pdf) · también en
+[Markdown](docs/informe_tecnico.md), con las 11 capturas incrustadas
+
+**Presentación de sustentación:**
+[`docs/presentacion_sustentacion.pptx`](docs/presentacion_sustentacion.pptx) ·
+[PDF](docs/presentacion_sustentacion.pdf) — 5 diapositivas

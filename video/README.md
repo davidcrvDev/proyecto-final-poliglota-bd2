@@ -75,3 +75,27 @@ que hubiera debajo. `montar.py` recorta esa cola.
 - **Recorta la cola del bloque 3**, el margen de seguridad descrito arriba.
 - **Acelera el bloque 1 un 20 %.** Sin eso el total pasa de los 5 minutos que fija la guía.
   A 1.2× no se percibe y el video entra en 4:30.
+
+---
+
+## Poner la voz
+
+```bash
+python video/locutar.py      # abre la grabadora sincronizada en el navegador
+python video/poner_voz.py    # pega el audio al video y normaliza el volumen
+```
+
+`locutar.py` levanta un servidor en `http://localhost:8800` y abre una página que reproduce el
+video, muestra la frase que toca leer, y **graba el micrófono arrancando a la vez que la
+imagen**. Al no haber dos reproducciones separadas, el audio queda alineado solo.
+
+> Hace falta el servidor porque el navegador solo da acceso al micrófono en un contexto seguro,
+> y `file://` no lo es. `http://localhost` sí.
+
+La página mide el desfase real entre el arranque del micrófono y el del video (unas decenas de
+milisegundos) y lo deja escrito en el nombre del archivo. `poner_voz.py` lo lee de ahí, recorta
+esos milisegundos del principio del audio y normaliza el volumen a −16 LUFS, que es el estándar
+para voz hablada.
+
+El resultado es `final/demostracion_CON_VOZ.mp4`. Tanto el audio en bruto como ese archivo están
+excluidos de git: el entregable versionado es el video sin voz más el guion.

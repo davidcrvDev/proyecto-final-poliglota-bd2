@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Grabar la voz · Proyecto Final BD II</title>
+<style>
+  :root{
+    --fondo:#0f1420; --panel:#161d2d; --borde:#263247; --texto:#dbe3f0;
+    --tenue:#8b9ab4; --acento:#4da3ff; --ok:#3fcf8e; --rojo:#ff5f57; --fase:#b490ff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--fondo);color:var(--texto);
+    font:15px/1.5 "Segoe UI",system-ui,sans-serif;
+    display:flex;flex-direction:column;height:100vh;overflow:hidden;
+  }
+  header{
+    display:flex;align-items:center;justify-content:space-between;gap:20px;
+    padding:12px 22px;background:linear-gradient(135deg,#16203a,#121829);
+    border-bottom:1px solid var(--borde);flex:0 0 auto;
+  }
+  header h1{margin:0;font-size:16px}
+  header p{margin:2px 0 0;color:var(--tenue);font-size:12px}
+  .estado{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}
+  .punto{width:11px;height:11px;border-radius:50%;background:#44506a}
+  .punto.rec{background:var(--rojo);animation:late 1s infinite}
+  @keyframes late{50%{opacity:.25}}
+
+  main{flex:1 1 auto;display:grid;grid-template-columns:1fr 440px;gap:16px;padding:16px 22px;min-height:0}
+  @media(max-width:1200px){main{grid-template-columns:1fr}}
+
+  .izq{display:flex;flex-direction:column;gap:12px;min-height:0}
+  video{width:100%;border-radius:10px;border:1px solid var(--borde);background:#000}
+
+  .linea{
+    background:var(--panel);border:1px solid var(--borde);border-left:4px solid var(--acento);
+    border-radius:10px;padding:18px 22px;min-height:132px;
+    font-size:24px;line-height:1.42;font-weight:600;
+  }
+  .linea.espera{color:var(--tenue);font-weight:400;font-size:17px}
+  .siguiente{color:var(--tenue);font-size:14px;margin-top:10px;font-weight:400}
+
+  .der{display:flex;flex-direction:column;gap:12px;min-height:0}
+  .caja{background:var(--panel);border:1px solid var(--borde);border-radius:10px;padding:16px}
+  .caja h2{margin:0 0 10px;font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:var(--tenue)}
+  button{
+    width:100%;padding:13px;border:none;border-radius:9px;cursor:pointer;
+    font:700 15px/1 "Segoe UI",sans-serif;margin-bottom:9px;transition:filter .15s;
+  }
+  button:hover:not(:disabled){filter:brightness(1.14)}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  .bgrabar{background:var(--rojo);color:#1a0505}
+  .bparar{background:var(--acento);color:#06101f}
+  .bsec{background:transparent;color:var(--texto);border:1px solid var(--borde);font-weight:600}
+
+  ol{margin:0;padding-left:20px;color:var(--tenue);font-size:13.5px}
+  ol li{margin-bottom:7px}
+  .guion{flex:1 1 auto;overflow-y:auto;font-size:13px}
+  .guion div{padding:7px 9px;border-radius:6px;color:var(--tenue);border-left:2px solid transparent}
+  .guion div.activa{background:#1b2434;color:var(--texto);border-left-color:var(--acento)}
+  .guion b{color:var(--acento);font-variant-numeric:tabular-nums}
+  .aviso{color:var(--fase);font-size:12.5px;margin:8px 0 0}
+  .listo{color:var(--ok);font-weight:700}
+  code{color:var(--acento);font-family:Consolas,monospace}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Grabar la voz del video</h1>
+    <p>El audio se graba sincronizado con la imagen. No tienes que cuadrar nada después.</p>
+  </div>
+  <div class="estado"><span class="punto" id="punto"></span><span id="estado">Listo para grabar</span></div>
+</header>
+
+<main>
+  <div class="izq">
+    <video id="video" src="/video/final/demostracion_proyecto_final_BD2.mp4" preload="auto"></video>
+    <div class="linea espera" id="linea">Pulsa «Empezar a grabar». Habrá una cuenta atrás de 3 segundos antes de que arranque el video.</div>
+    <div class="siguiente" id="siguiente"></div>
+  </div>
+
+  <div class="der">
+    <div class="caja">
+      <h2>Grabación</h2>
+      <button class="bgrabar" id="btnGrabar">● Empezar a grabar</button>
+      <button class="bparar" id="btnParar" disabled>■ Detener</button>
+      <button class="bsec" id="btnDescargar" disabled>⬇ Descargar el audio</button>
+      <p class="aviso" id="resultado"></p>
+    </div>
+
+    <div class="caja">
+      <h2>Cómo funciona</h2>
+      <ol>
+        <li>Pulsa <b>Empezar a grabar</b> y autoriza el micrófono.</li>
+        <li>Tras la cuenta atrás, el video arranca y el micrófono empieza a la vez.</li>
+        <li>Lee en voz alta la frase grande conforme aparezca. Si te adelantas, calla y espera.</li>
+        <li>Al terminar se detiene solo. Pulsa <b>Descargar el audio</b>.</li>
+        <li>Deja el archivo en <code>video/bruto/</code> y avísame: yo lo pego al video.</li>
+      </ol>
+      <p class="aviso">Si una toma no te gusta, vuelve a pulsar «Empezar a grabar». No se pierde nada.</p>
+    </div>
+
+    <div class="caja guion" id="guion"></div>
+  </div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const video = $('#video');
+let GUION = [], grabadora = null, trozos = [], urlAudio = null, desfase = 0;
+
+fetch('/video/locutar/guion.json').then(r => r.json()).then(g => {
+  GUION = g;
+  $('#guion').innerHTML = g.map((x,i) =>
+    `<div data-i="${i}"><b>${reloj(x.inicio)}</b> &nbsp;${x.texto}</div>`).join('');
+});
+
+function reloj(s){ return `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`; }
+
+// --- seguimiento del guion durante la reproduccion ---
+video.addEventListener('timeupdate', () => {
+  const t = video.currentTime;
+  const i = GUION.findIndex(x => t >= x.inicio && t <= x.fin);
+  const linea = $('#linea');
+  if (i >= 0) {
+    linea.textContent = GUION[i].texto;
+    linea.classList.remove('espera');
+    const sig = GUION[i+1];
+    $('#siguiente').textContent = sig ? `Después (${reloj(sig.inicio)}): ${sig.texto.slice(0,90)}…` : '';
+  } else {
+    const sig = GUION.find(x => x.inicio > t);
+    linea.classList.add('espera');
+    linea.textContent = sig
+      ? `… en silencio. La siguiente frase entra en ${(sig.inicio - t).toFixed(1)} s.`
+      : '… en silencio hasta el final.';
+    $('#siguiente').textContent = sig ? sig.texto : '';
+  }
+  document.querySelectorAll('#guion div').forEach((d,k) =>
+    d.classList.toggle('activa', k === i));
+  const act = document.querySelector('#guion div.activa');
+  if (act) act.scrollIntoView({block:'nearest'});
+});
+
+// --- grabacion ---
+$('#btnGrabar').addEventListener('click', async () => {
+  let flujo;
+  try {
+    flujo = await navigator.mediaDevices.getUserMedia({
+      audio: {echoCancellation:true, noiseSuppression:true, autoGainControl:true}
+    });
+  } catch (e) {
+    alert('No se pudo acceder al micrófono: ' + e.message);
+    return;
+  }
+
+  $('#btnGrabar').disabled = true;
+  $('#btnDescargar').disabled = true;
+  $('#resultado').textContent = '';
+  if (urlAudio) { URL.revokeObjectURL(urlAudio); urlAudio = null; }
+
+  // Cuenta atras
+  for (let n = 3; n >= 1; n--) {
+    $('#linea').textContent = n;
+    $('#linea').classList.remove('espera');
+    $('#estado').textContent = 'Empezamos en ' + n;
+    await new Promise(r => setTimeout(r, 1000));
+  }
+
+  trozos = [];
+  grabadora = new MediaRecorder(flujo, {mimeType:'audio/webm'});
+  grabadora.ondataavailable = e => { if (e.data.size) trozos.push(e.data); };
+
+  let tRec = 0, tVid = 0;
+  grabadora.onstart = () => {
+    tRec = performance.now();
+    video.currentTime = 0;
+    video.play();
+  };
+  video.addEventListener('playing', function alArrancar(){
+    tVid = performance.now();
+    desfase = tVid - tRec;            // cuanto empezo el video DESPUES del microfono
+    video.removeEventListener('playing', alArrancar);
+  });
+
+  grabadora.onstop = () => {
+    flujo.getTracks().forEach(t => t.stop());
+    const blob = new Blob(trozos, {type:'audio/webm'});
+    urlAudio = URL.createObjectURL(blob);
+    $('#btnDescargar').disabled = false;
+    $('#btnGrabar').disabled = false;
+    $('#btnParar').disabled = true;
+    $('#punto').classList.remove('rec');
+    $('#estado').textContent = 'Toma lista';
+    $('#resultado').innerHTML =
+      `<span class="listo">Grabados ${(blob.size/1024/1024).toFixed(1)} MB.</span> ` +
+      `Desfase medido: ${desfase.toFixed(0)} ms (se corrige al pegarlo).`;
+  };
+
+  grabadora.start();
+  $('#btnParar').disabled = false;
+  $('#punto').classList.add('rec');
+  $('#estado').textContent = 'GRABANDO';
+});
+
+$('#btnParar').addEventListener('click', () => {
+  if (grabadora && grabadora.state !== 'inactive') grabadora.stop();
+  video.pause();
+});
+
+video.addEventListener('ended', () => {
+  setTimeout(() => { if (grabadora && grabadora.state !== 'inactive') grabadora.stop(); }, 900);
+});
+
+$('#btnDescargar').addEventListener('click', () => {
+  if (!urlAudio) return;
+  const a = document.createElement('a');
+  a.href = urlAudio;
+  a.download = `voz_desfase${Math.round(desfase)}ms.webm`;
+  a.click();
+});
+</script>
+</body>
+</html>
