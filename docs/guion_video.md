@@ -1,14 +1,14 @@
 # Guion de voz — sincronizado con el video
 
 **Archivo:** `video/final/demostracion_proyecto_final_BD2.mp4`
-**Duración:** 4 min 38 s · 1280×720 · 30 fps · sin audio
+**Duración:** 4 min 30 s · 1280×720 · 30 fps · sin audio
 
 El video ya está grabado y **lleva rótulos en pantalla** (abajo a la izquierda) que marcan cada
 sección. Úsalos como señal para entrar: no hace falta cronómetro, basta con que empieces a
 hablar cuando aparezca el rótulo indicado.
 
 Los tiempos están medidos sobre el archivo final. Hay margen de sobra: el texto completo son
-unas 600 palabras, que a ritmo normal son ~4 minutos sobre 4:38 de video.
+unas 600 palabras, que a ritmo normal son ~4 minutos sobre 4:30 de video.
 
 > **Consejo de grabación:** lee una vez el guion completo en voz alta antes de grabar, y deja
 > medio segundo de silencio entre bloques. Si te adelantas, calla y espera al siguiente rótulo;
@@ -118,27 +118,32 @@ unas 600 palabras, que a ritmo normal son ~4 minutos sobre 4:38 de video.
 
 ---
 
-## BLOQUE 3 — Verificación en los motores (3:32 – 4:38)
+## BLOQUE 3 — Verificación en los motores (3:32 – 4:30)
 
-### 3:32 – 3:48 · *rótulo: «Los seis servicios en Docker»*
+> Este bloque es una **terminal real**, grabada de la pantalla. Lo que marca las secciones aquí
+> no es un rótulo flotante sino el encabezado en cian que imprime la propia consola.
 
-> «Por último, la verificación consultando directamente a cada motor. Los seis servicios en
-> Docker, todos saludables.»
+### 3:32 – 3:46 · *en pantalla: `=== Los seis servicios en Docker ===`*
 
-### 3:48 – 4:00 · *rótulo: «PostgreSQL · el origen relacional»*
+> «Por último, la verificación consultando directamente a cada motor, desde la terminal. Los
+> seis servicios en Docker, todos saludables.»
 
-> «PostgreSQL, el origen: las tablas que creó el script corregido, y sus filas reales.»
+### 3:46 – 4:02 · *en pantalla: `=== PostgreSQL - el origen relacional ===`*
 
-### 4:00 – 4:25 · *rótulo: «MongoDB · modelo documental»*
+> «PostgreSQL, el origen: las tres tablas que creó el script ya corregido, y sus filas reales.»
+
+### 4:02 – 4:18 · *en pantalla: `=== MongoDB - modelo documental ===`*
 
 > «MongoDB. Y este documento es la prueba de la decisión de modelado: el agente embebió las
 > mascotas dentro del dueño, y dentro de cada mascota, su historial de citas. No copió tabla por
 > tabla, que sería traducir en vez de modelar.»
 
-### 4:25 – 4:38 · *rótulo: «Apache Cassandra · modelo columnar»*
+### 4:18 – 4:30 · *en pantalla: `=== Apache Cassandra - modelo columnar ===`*
 
-> «Y Cassandra, con sus tablas orientadas a consultas y los datos desnormalizados. Los cuatro
-> destinos verificados. Todo esto se levanta con un solo `docker compose up`. Gracias.»
+> «Y Cassandra, con sus tablas orientadas a consultas y los datos desnormalizados: aquí se ve el
+> nombre del dueño repetido a propósito junto a cada mascota, porque en Cassandra no hay JOIN.
+> Los cuatro destinos verificados. Todo esto se levanta con un solo `docker compose up`.
+> Gracias.»
 
 ---
 
@@ -146,24 +151,24 @@ unas 600 palabras, que a ritmo normal son ~4 minutos sobre 4:38 de video.
 
 Transparencia para que sepas qué estás entregando:
 
+Los tres bloques son grabación real. Ninguno está simulado.
+
 | Bloque | Técnica | Qué se ve |
 |---|---|---|
 | 1 · La aplicación | Grabación nativa del navegador con Playwright | Una ejecución **real y completa** del pipeline, con sus seis fases |
 | 2 · Neo4j Browser | Grabación nativa del navegador con Playwright | Conexión y consulta **reales** contra el contenedor de Neo4j |
-| 3 · Verificación | Los comandos se **ejecutaron de verdad** contra los contenedores y su salida real se reproduce en una terminal renderizada | Salida auténtica de `docker compose ps`, `psql`, `mongosh` y `cqlsh` |
+| 3 · Verificación | **Captura de pantalla** de una consola de Windows Terminal | Ejecución en vivo de `docker compose ps`, `psql`, `mongosh` y `cqlsh` |
 
-El bloque 3 es una **reproducción de salida real**, no una captura de pantalla en vivo: el
-entorno desde el que se automatizó no puede abrir ventanas visibles en el escritorio. El
-contenido, sin embargo, es exactamente el que devuelven los motores — se puede reproducir con
-los mismos comandos, que están en `docs/informe_tecnico.md`.
+En el bloque 3 se graba **únicamente el rectángulo de esa ventana**, no el escritorio: ninguna
+otra cosa de la pantalla entra en el video.
 
 Para regrabarlo todo desde cero:
 
 ```bash
-python video/grabar_app.py          # bloque 1
-python video/grabar_neo4j.py        # bloque 2
-python video/grabar_verificacion.py # bloque 3
-python video/montar.py              # une los tres y produce el MP4 final
+python video/grabar_app.py      # bloque 1 · la aplicación
+python video/grabar_neo4j.py    # bloque 2 · Neo4j Browser
+.\video\grabar_terminal.ps1     # bloque 3 · terminal real (PowerShell)
+python video/montar.py          # une los tres y produce el MP4 final
 ```
 
 ---

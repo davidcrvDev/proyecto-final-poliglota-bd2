@@ -30,11 +30,15 @@ RAIZ = Path(__file__).resolve().parent.parent
 BRUTO = RAIZ / "video" / "bruto"
 FINAL = RAIZ / "video" / "final" / "demostracion_proyecto_final_BD2.mp4"
 
-# (archivo, segundos a recortar del inicio, factor de velocidad)
+# (archivo, recorte inicial, recorte final, factor de velocidad)
+#
+# El recorte final del bloque 3 quita la cola en la que la consola ya no hace
+# nada: el script deja la ventana abierta a proposito unos segundos de mas para
+# que la grabacion nunca llegue a captar el escritorio que hay debajo.
 BLOQUES = [
-    ("bloque_a_app.webm", 0.6, 1.20),
-    ("bloque_b_neo4j.webm", 8.0, 1.0),
-    ("bloque_c_terminal.webm", 0.2, 1.0),
+    ("bloque_a_app.webm", 0.6, 0.0, 1.20),
+    ("bloque_b_neo4j.webm", 8.0, 0.0, 1.0),
+    ("bloque_c_terminal.mp4", 5.0, 8.5, 1.0),
 ]
 
 FUNDIDO_ENTRADA = 0.6
@@ -51,21 +55,23 @@ def duracion(ruta: Path) -> float:
 
 
 def main() -> int:
-    faltan = [b for b, _, _ in BLOQUES if not (BRUTO / b).exists()]
+    faltan = [b for b, _, _, _ in BLOQUES if not (BRUTO / b).exists()]
     if faltan:
         print("Faltan bloques por grabar: " + ", ".join(faltan))
-        print("Ejecute primero grabar_app.py, grabar_neo4j.py y grabar_verificacion.py")
+        print("Ejecute primero grabar_app.py, grabar_neo4j.py y grabar_terminal.ps1")
         return 1
 
     total = 0.0
     entradas, filtros, etiquetas = [], [], []
-    for i, (archivo, recorte, velocidad) in enumerate(BLOQUES):
+    for i, (archivo, inicio, fin, velocidad) in enumerate(BLOQUES):
         ruta = BRUTO / archivo
         entradas += ["-i", str(ruta)]
-        total += (duracion(ruta) - recorte) / velocidad
+        util = duracion(ruta) - inicio - fin
+        total += util / velocidad
         pts = f"(PTS-STARTPTS)/{velocidad}" if velocidad != 1.0 else "PTS-STARTPTS"
+        corte = f"trim=start={inicio}:end={inicio + util}" if fin else f"trim=start={inicio}"
         filtros.append(
-            f"[{i}:v]trim=start={recorte},setpts={pts},fps=30,"
+            f"[{i}:v]{corte},setpts={pts},fps=30,"
             f"scale=1280:720:flags=lanczos,setsar=1,format=yuv420p[v{i}]"
         )
         etiquetas.append(f"[v{i}]")
