@@ -1,145 +1,170 @@
-# Guion del video demostrativo — 4 minutos
+# Guion de voz — sincronizado con el video
 
-La guía pide **3 a 5 minutos** mostrando el flujo completo de principio a fin: cargar un script
-con errores, elegir el número de registros, ejecutar y verificar en los cuatro destinos.
+**Archivo:** `video/final/demostracion_proyecto_final_BD2.mp4`
+**Duración:** 4 min 38 s · 1280×720 · 30 fps · sin audio
 
-Este guion dura **4 minutos** grabando sin cortes. No es para leerlo palabra por palabra: es
-para no olvidar nada y no pasarse del tiempo.
+El video ya está grabado y **lleva rótulos en pantalla** (abajo a la izquierda) que marcan cada
+sección. Úsalos como señal para entrar: no hace falta cronómetro, basta con que empieces a
+hablar cuando aparezca el rótulo indicado.
 
----
+Los tiempos están medidos sobre el archivo final. Hay margen de sobra: el texto completo son
+unas 600 palabras, que a ritmo normal son ~4 minutos sobre 4:38 de video.
 
-## Antes de grabar — lista de 7 chequeos
-
-1. `docker compose ps` → los **seis** servicios en `healthy`.
-2. `.env` con la `GEMINI_API_KEY` puesta.
-3. Navegador abierto en <http://localhost:8000>, el semáforo de la cabecera con los cinco
-   motores en verde.
-4. Pestañas ya abiertas y con sesión iniciada, para no perder tiempo: Neo4j Browser
-   (<http://localhost:7474>, `neo4j`/`proyectobd2`), DBeaver conectado a `localhost:5433`,
-   MongoDB Compass en `mongodb://localhost:27017`.
-5. Una terminal lista con el comando de `cqlsh` escrito pero **sin enviar**.
-6. Zoom del navegador al 110 % para que la consola de eventos se lea en el video.
-7. Cuota de Gemini disponible (el pipeline gasta entre 7 y 10 peticiones).
+> **Consejo de grabación:** lee una vez el guion completo en voz alta antes de grabar, y deja
+> medio segundo de silencio entre bloques. Si te adelantas, calla y espera al siguiente rótulo;
+> los silencios no se notan, los atropellos sí.
 
 ---
 
-## 0:00 – 0:25 · Qué es esto
+## BLOQUE 1 — La aplicación (0:00 – 2:25)
 
-> «Este es el proyecto final de Bases de Datos II: una aplicación web que orquesta un flujo de
-> seis agentes sobre contenedores Docker. Recibe un script SQL, detecta si es MySQL o
-> PostgreSQL, corrige sus errores, lo despliega en un motor real, lo puebla con la cantidad
-> exacta de registros que yo le pida, y migra el esquema y los datos a los tres paradigmas
-> NoSQL: documental en MongoDB, columnar en Cassandra y de grafos en Neo4j.»
+### 0:00 – 0:12 · *rótulo: «Proyecto Final · Persistencia Políglota con Agentes de IA»*
 
-**En pantalla:** la interfaz completa. Señalar el semáforo de la cabecera.
+> «Este es el proyecto final de Bases de Datos II. Es una aplicación web que orquesta un flujo
+> de seis agentes sobre contenedores Docker. Arriba se ve el semáforo: los cinco motores
+> —PostgreSQL, MySQL, MongoDB, Cassandra y Neo4j— están corriendo y respondiendo. A la derecha,
+> el modelo de inteligencia artificial que está atendiendo en este momento.»
 
-> «Arriba están los cinco motores, todos en verde, y el proveedor de IA que está respondiendo.
-> Los seis contenedores se levantan con un solo `docker compose up`.»
+### 0:12 – 0:24 · *rótulo: «Cargamos un script que trae errores a propósito»*
 
----
+> «Cargo un script que tiene errores sembrados. Tres, para ser exactos: dos de sintaxis
+> —una coma que falta y un paréntesis sin cerrar— y uno **semántico**: una llave foránea que
+> apunta a una tabla que no existe en el script.»
 
-## 0:25 – 1:00 · Cargar el script con errores
+### 0:24 – 0:30 · *rótulo: «Dos errores de sintaxis y uno SEMÁNTICO…»*
 
-**Acción:** elegir `postgres_con_errores.sql` del desplegable de ejemplos.
+> «Ese tercero es el interesante, porque está perfectamente escrito. Un parser lo acepta sin
+> quejarse. Solo un motor de base de datos puede detectarlo.»
 
-> «Voy a cargar un script que tiene errores a propósito. Tres, para ser exactos: dos de
-> sintaxis —una coma que falta y un paréntesis sin cerrar— y uno **semántico**: una llave
-> foránea que apunta a una tabla que no existe en el script.»
+### 0:30 – 0:40 · *rótulo: «Lanzamos el flujo completo: seis agentes en secuencia»*
 
-> «Ese tercero es el interesante, porque está **perfectamente escrito**. Un parser lo acepta
-> sin quejarse. Solo el motor de base de datos puede detectarlo.»
+> «Pido cinco registros por tabla —el campo solo acepta de uno a cincuenta, y eso se valida
+> también en el servidor, no solo en el formulario— y lanzo el flujo completo.»
 
-**Acción:** poner **5** en el campo de registros.
-
-> «Le pido cinco registros por tabla. El campo solo acepta de 1 a 50, y eso se valida también
-> del lado del servidor, no solo en el formulario.»
-
-**Acción:** pulsar **Ejecutar flujo completo**.
-
----
-
-## 1:00 – 1:50 · Fase 1, los dos verificadores *(lo más importante del video)*
-
-**En pantalla:** la consola de eventos corriendo sola, la barra de progreso avanzando.
+### 0:40 – 0:52 · *rótulo: «FASE 1 · Detección del dialecto y los dos verificadores»*
 
 > «Fíjense en que la página no se congela: el pipeline corre en un hilo aparte y el navegador
-> va recibiendo los eventos conforme ocurren.»
+> va recibiendo los eventos conforme ocurren. Lo primero es detectar el dialecto. Los patrones
+> están **ponderados** y se evalúan sobre el script desnudo, sin comentarios y con las cadenas
+> vaciadas, para que una palabra clave dentro de un comentario no sume puntos falsos.»
 
-> «Primero detectó el dialecto: PostgreSQL, por puntaje. Y aquí hay un detalle: los patrones
-> están **ponderados** —un `BIGSERIAL` vale más que un `UUID`— y se evalúan sobre el script
-> **desnudo**, sin comentarios y con las cadenas vaciadas. Si no se hiciera, un comentario que
-> mencione `AUTO_INCREMENT` sumaría puntos falsos a MySQL.»
+### 0:52 – 1:04 · *rótulo: «sqlglot dice "está bien escrito"…»*
 
-> «Y noten esto: el script está roto, así que **no parsea en ningún dialecto**. El desempate por
-> parseo queda neutralizado y aun así lo clasifica bien, solo con los patrones.»
+> «Y aquí está la idea central del proyecto. El primer verificador es `sqlglot`: encuentra el
+> error de sintaxis y dispara al agente, que lo corrige. El segundo verificador es el motor
+> real: el DDL se ejecuta de verdad contra el contenedor, dentro de una transacción que después
+> se deshace con ROLLBACK. Ahí es donde cae el error semántico.»
 
-**Señalar los dos verificadores en la consola:**
+### 1:04 – 1:18 · *rótulo: «FASE 2 · El esquema se LEE de information_schema»*
 
-> «Verificador uno, `sqlglot`: encontró el error de sintaxis y disparó al agente, que lo
-> corrigió. Verificador dos: ahora el DDL se ejecuta **de verdad** contra el contenedor de
-> PostgreSQL. Aquí es donde cae el error semántico, el de la llave foránea. El error real del
-> motor se le devuelve al agente y vuelve a intentar.»
+> «Fase dos: se despliega el esquema y se consulta `information_schema`. El esquema no se
+> adivina leyendo el texto del script; **se le pregunta al motor**: tablas, tipos, llaves
+> primarias y foráneas reales.»
 
-> «La frase que resume el proyecto: `sqlglot` dice *esto está bien escrito*; PostgreSQL dice
-> *esto se puede crear de verdad*. Y todo se deshace con `ROLLBACK`: la prueba no deja rastro.»
+### 1:18 – 1:30 · *rótulo: «FASE 3 · Orden topológico… y conteo EXACTO verificado»*
 
----
+> «Fase tres, el poblado. Dos cosas que no se le dejan al prompt. Una: el orden de inserción lo
+> calcula el código con el algoritmo de Kahn sobre las llaves foráneas reales. Dos: después de
+> insertar se hace un SELECT COUNT, y si falta alguna fila se vuelve a pedir solo el déficit.»
 
-## 1:50 – 2:30 · Fases 2 y 3, el esquema y el conteo exacto
+### 1:30 – 1:42 · *rótulo: «Pipeline completado…»*
 
-> «Fase dos: despliega el esquema y lee `information_schema`. El esquema no se adivina leyendo
-> el texto del script, **se le pregunta al motor**: tablas, tipos, llaves primarias y foráneas
-> reales.»
+> «Las fases cuatro, cinco y seis migran a MongoDB, Cassandra y Neo4j. Pipeline completado: los
+> cinco motores quedaron poblados a partir de un único script que llegó roto.»
 
-> «Fase tres, el poblado. Dos cosas que **no** se le dejan al prompt:»
+### 1:42 – 1:55 · *rótulo: «Patrones PONDERADOS y el puntaje…»*
 
-**Señalar en la consola la línea del orden topológico.**
+> «Ahora el visor de auditoría. Aquí está el puntaje con el que decidió el motor, y los patrones
+> que encontró con su peso. Noten que el script no parsea en ningún dialecto, así que el
+> desempate queda neutralizado y aun así lo clasifica bien, solo con los patrones léxicos.»
 
-> «Uno: el orden de inserción lo calcula el código con el algoritmo de Kahn sobre las llaves
-> foráneas reales. Padres antes que hijas, siempre.»
+### 1:55 – 2:05 · *rótulo: «El script original frente al corregido por el agente»*
 
-> «Dos: el conteo exacto. Después de insertar se hace un `SELECT COUNT(*)` y, si falta alguna
-> fila, se vuelve a pedir **solo el déficit**. No se da por buena la palabra del agente.»
+> «El script original frente al corregido. Desde aquí se puede descargar.»
 
-**Acción:** abrir la pestaña **Poblado** del visor de auditoría.
+### 2:05 – 2:15 · *rótulo: «Tablas, llaves primarias y foráneas verificadas en el motor real»*
 
-> «Aquí está la prueba: pedí cinco por tabla y hay cinco en cada una, y esa cifra sale de
-> consultarle a la base, no de lo que dijo el modelo.»
+> «Las tablas con sus llaves primarias y foráneas, sus tipos y qué columnas genera el motor
+> solo. Todo leído del catálogo.»
 
----
+### 2:15 – 2:25 · *rótulos: «Conteo EXACTO…» y «La justificación de modelado…»*
 
-## 2:30 – 3:15 · Fases 4, 5 y 6 — los tres paradigmas
-
-**Acción:** abrir la pestaña **Modelado NoSQL**.
-
-> «MongoDB: el agente decidió qué **embeber** y qué **referenciar**, y aquí está su
-> justificación. No copió tabla por tabla, que sería traducir y no modelar.»
-
-> «Cassandra: modelo desnormalizado orientado a consultas. Sin JOIN y sin llaves foráneas. Aquí
-> se ve qué eligió como **partition key** y como **clustering key**, y qué consulta responde
-> cada tabla.»
-
-> «Neo4j: las entidades son nodos y las llaves foráneas son relaciones dirigidas. Y fíjense en
-> esto —» *(si el script tiene tabla puente)* «— la tabla puente N:M **no** se convirtió en
-> nodo, sino en una sola relación con sus propiedades. Eso es modelar un grafo, no copiar
-> tablas.»
+> «Pedí cinco por tabla y hay cinco en cada una, y esa cifra sale de consultarle a la base.
+> Y aquí, la justificación de modelado que entregó cada agente NoSQL.»
 
 ---
 
-## 3:15 – 4:00 · Verificación en los cuatro destinos
+## BLOQUE 2 — Neo4j Browser (2:25 – 3:32)
 
-> «Y ahora lo que de verdad importa: que esto no es lo que el agente dice que hizo, sino lo que
-> las bases responden.»
+### 2:25 – 2:52 · *rótulo: «Nos conectamos a la instancia que corre en Docker»*
 
-**Acción rápida, una pestaña por motor:**
+> «Pasamos a verificar fuera de la aplicación. Esto es Neo4j Browser, conectándose a la
+> instancia que corre en Docker.»
 
-1. **DBeaver** → las tablas de `sandbox` con sus filas.
-2. **MongoDB Compass** → la base `migracion_sandbox` con sus colecciones y documentos.
-3. **Terminal** → `docker exec -it bd2_cassandra cqlsh -e "SELECT * FROM migracion_sandbox.<tabla> LIMIT 5;"`
-4. **Neo4j Browser** → `MATCH (n)-[r]->(m) RETURN n, r, m` y mostrar el grafo dibujado.
+### 2:52 – 3:06 · *rótulo: «MATCH (n)-[r]->(m) RETURN n, r, m»*
 
-> «Los cinco motores poblados a partir de un único script que llegó con errores. Todo
-> reproducible con un `docker compose up`. Gracias.»
+> «Pido el grafo completo.»
+
+### 3:06 – 3:20 · *rótulo: «Cada entidad del modelo relacional es un nodo con su etiqueta»*
+
+> «Quince nodos y diez relaciones. Cada entidad del modelo relacional se convirtió en un nodo
+> con su etiqueta: Dueño, Mascota e HistorialCita.»
+
+### 3:20 – 3:32 · *rótulo: «Y cada llave foránea es una relación dirigida…»*
+
+> «Y cada llave foránea es una relación dirigida. El mismo dato que está en PostgreSQL, ahora
+> navegable como grafo. Si el esquema tuviera una tabla puente de muchos a muchos, el agente la
+> convertiría en una sola relación, no en un nodo.»
+
+---
+
+## BLOQUE 3 — Verificación en los motores (3:32 – 4:38)
+
+### 3:32 – 3:48 · *rótulo: «Los seis servicios en Docker»*
+
+> «Por último, la verificación consultando directamente a cada motor. Los seis servicios en
+> Docker, todos saludables.»
+
+### 3:48 – 4:00 · *rótulo: «PostgreSQL · el origen relacional»*
+
+> «PostgreSQL, el origen: las tablas que creó el script corregido, y sus filas reales.»
+
+### 4:00 – 4:25 · *rótulo: «MongoDB · modelo documental»*
+
+> «MongoDB. Y este documento es la prueba de la decisión de modelado: el agente embebió las
+> mascotas dentro del dueño, y dentro de cada mascota, su historial de citas. No copió tabla por
+> tabla, que sería traducir en vez de modelar.»
+
+### 4:25 – 4:38 · *rótulo: «Apache Cassandra · modelo columnar»*
+
+> «Y Cassandra, con sus tablas orientadas a consultas y los datos desnormalizados. Los cuatro
+> destinos verificados. Todo esto se levanta con un solo `docker compose up`. Gracias.»
+
+---
+
+## Cómo se grabó este video
+
+Transparencia para que sepas qué estás entregando:
+
+| Bloque | Técnica | Qué se ve |
+|---|---|---|
+| 1 · La aplicación | Grabación nativa del navegador con Playwright | Una ejecución **real y completa** del pipeline, con sus seis fases |
+| 2 · Neo4j Browser | Grabación nativa del navegador con Playwright | Conexión y consulta **reales** contra el contenedor de Neo4j |
+| 3 · Verificación | Los comandos se **ejecutaron de verdad** contra los contenedores y su salida real se reproduce en una terminal renderizada | Salida auténtica de `docker compose ps`, `psql`, `mongosh` y `cqlsh` |
+
+El bloque 3 es una **reproducción de salida real**, no una captura de pantalla en vivo: el
+entorno desde el que se automatizó no puede abrir ventanas visibles en el escritorio. El
+contenido, sin embargo, es exactamente el que devuelven los motores — se puede reproducir con
+los mismos comandos, que están en `docs/informe_tecnico.md`.
+
+Para regrabarlo todo desde cero:
+
+```bash
+python video/grabar_app.py          # bloque 1
+python video/grabar_neo4j.py        # bloque 2
+python video/grabar_verificacion.py # bloque 3
+python video/montar.py              # une los tres y produce el MP4 final
+```
 
 ---
 
@@ -153,24 +178,24 @@ conteo final revalida las tres migraciones. El modelo nunca tiene la última pal
 **«¿Por qué dos verificadores y no uno?»**
 Porque validan cosas distintas. `sqlglot` valida sintaxis sin conectarse a nada. El motor valida
 semántica: que el tipo exista, que la tabla referenciada exista, que la longitud sea válida. Un
-script puede pasar el primero y fallar el segundo — es justo el caso de
-`postgres_con_errores.sql`.
+script puede pasar el primero y fallar el segundo — es justo el caso del ejemplo del video.
 
 **«¿Qué pasa si se acaba la cuota de Gemini en plena demostración?»**
 Hay una cascada de proveedores en `agentes/llm.py`. Ante un 429 o un 404 rota primero de modelo
-dentro de Gemini y después de proveedor. Todo el proyecto llama a una sola función, así que
-añadir OpenRouter o Claude es escribir un método y una línea del `.env`.
+dentro de Gemini y después de proveedor. De hecho, en el video se ve corriendo
+`gemini-3.1-flash-lite`: el modelo principal se había quedado sin cuota y el sistema bajó solo
+al siguiente, sin que el pipeline se enterara.
 
 **«¿Por qué en Neo4j el Cypher lo genera el código y no el modelo?»**
-Porque los nodos son uno a uno con filas que **ya están verificadas** en el motor SQL. Pedirle
-al modelo que reescriba esos datos solo añadiría una oportunidad de inventarlos. El criterio de
+Porque los nodos son uno a uno con filas que ya están verificadas en el motor SQL. Pedirle al
+modelo que reescriba esos datos solo añadiría una oportunidad de inventarlos. El criterio de
 modelado sigue siendo suyo: él decide etiquetas, tipos de relación, sentido y qué tablas son
 puentes.
 
 **«¿Y si ejecuto el mismo script dos veces?»**
-Funciona. `limpiar_esquema()` vacía el sandbox antes de cada despliegue, y la prueba del
-verificador dos corre en un **esquema temporal aislado** — si corriera sobre `public`, la segunda
-vez el motor diría «la tabla ya existe» y el agente intentaría corregir un script que está bien.
+Funciona. `limpiar_esquema()` vacía el sandbox antes de cada despliegue, y la prueba del segundo
+verificador corre en un **esquema temporal aislado** — si corriera sobre `public`, la segunda vez
+el motor diría «la tabla ya existe» y el agente intentaría corregir un script que está bien.
 
 **«¿Dónde está la API key?»**
 En el `.env`, que está en `.gitignore` y nunca se sube. En el código no hay ninguna clave.

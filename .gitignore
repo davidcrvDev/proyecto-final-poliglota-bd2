@@ -36,3 +36,6 @@ desktop.ini
 
 # Archivos temporales de Office
 ~$*
+
+# Material en bruto del video: pesa mucho y se regenera con los scripts de video/
+video/bruto/
