@@ -228,38 +228,58 @@ def main() -> int:
                  "(`neo4j` / `proyectobd2`)\n")
         p.append("```cypher\nMATCH (n)-[r]->(m) RETURN n, r, m\n```\n")
 
-    # --- Capturas pendientes ---
+    # --- Capturas ---
     p.append("---\n")
     p.append("## 5. Capturas de pantalla\n")
-    p.append("La guía exige capturas de la interfaz en ejecución y de la verificación en cada "
-             "motor. Guárdelas en `docs/capturas/` y enlácelas aquí:\n")
-    p.append(_tabla_md(
-        ["#", "Qué capturar", "Archivo"],
-        [
-            (1, "Interfaz con el script cargado y el flujo corriendo (consola de eventos)",
-             "`capturas/01_interfaz_ejecutando.png`"),
-            (2, "Pestaña *Detección*: patrones ponderados y puntaje",
-             "`capturas/02_deteccion.png`"),
-            (3, "Pestaña *SQL*: original frente a corregido",
-             "`capturas/03_sql_corregido.png`"),
-            (4, "Pestaña *Esquema*: tablas, PK y FK leídas del motor",
-             "`capturas/04_esquema.png`"),
-            (5, "Pestaña *Poblado*: conteo exacto por tabla",
-             "`capturas/05_conteo_exacto.png`"),
-            (6, "Pestaña *Modelado NoSQL*: justificaciones de los tres agentes",
-             "`capturas/06_nosql.png`"),
-            (7, "DBeaver con las tablas y filas de `sandbox`",
-             "`capturas/07_dbeaver.png`"),
-            (8, "MongoDB Compass con las colecciones y sus documentos",
-             "`capturas/08_compass.png`"),
-            (9, "`cqlsh` mostrando las tablas del keyspace",
-             "`capturas/09_cqlsh.png`"),
-            (10, "Neo4j Browser con el grafo dibujado",
-             "`capturas/10_neo4j_grafo.png`"),
-            (11, "`docker compose ps` con los seis servicios en `healthy`",
-             "`capturas/11_compose_ps.png`"),
-        ],
-    ))
+
+    capturas = [
+        ("11_compose_ps.png", "Los seis servicios del `docker-compose` en estado `healthy`."),
+        ("01_interfaz_ejecutando.png",
+         "La interfaz con el script cargado y el flujo corriendo. La consola de eventos avanza "
+         "en vivo sin bloquear la página, porque el pipeline se ejecuta en un hilo aparte."),
+        ("02_deteccion.png",
+         "Pestaña *Detección*: el puntaje con el que se decidió el motor y cada patrón con su "
+         "peso. Nótese que el script no parsea en ningún dialecto —está roto— y aun así se "
+         "clasifica bien, solo con los patrones léxicos."),
+        ("03_sql_corregido.png",
+         "Pestaña *SQL*: el script original frente al que devolvió el agente tras pasar los dos "
+         "verificadores, con su enlace de descarga."),
+        ("04_esquema.png",
+         "Pestaña *Esquema*: tablas, llaves primarias y foráneas, tipos y columnas "
+         "autogeneradas, todo leído de `information_schema`."),
+        ("05_conteo_exacto.png",
+         "Pestaña *Poblado*: se pidieron 5 registros por tabla y hay 5 en cada una. Cada cifra "
+         "sale de un `SELECT COUNT(*)` contra el motor, no de lo que dijo el agente."),
+        ("06_nosql.png",
+         "Pestaña *Modelado NoSQL*: la justificación que entregó cada agente, las claves de "
+         "partición de Cassandra y el resumen del grafo de Neo4j."),
+        ("07_postgresql.png",
+         "PostgreSQL: las tablas que creó el script corregido y sus filas reales."),
+        ("08_mongodb.png",
+         "MongoDB: colecciones y un documento completo. Se ve la decisión de modelado — las "
+         "mascotas quedaron embebidas dentro del dueño, y el historial de citas dentro de cada "
+         "mascota."),
+        ("09_cassandra.png",
+         "Cassandra: tablas CQL orientadas a consultas y datos desnormalizados. El nombre del "
+         "dueño se repite junto a cada mascota, a propósito, porque en Cassandra no hay JOIN."),
+        ("10_neo4j_grafo.png",
+         "Neo4j Browser: el grafo completo, con los nodos por etiqueta y las relaciones "
+         "dirigidas que salieron de las llaves foráneas."),
+    ]
+
+    existentes = [(a, d) for a, d in capturas if (SALIDA.parent / "capturas" / a).exists()]
+    faltantes = [a for a, _ in capturas if not (SALIDA.parent / "capturas" / a).exists()]
+
+    p.append(f"Las {len(existentes)} capturas se generan automáticamente con "
+             f"`python capturas.py` (las de navegador) y `.\\capturas_terminal.ps1` "
+             f"(las de consola).\n")
+    if faltantes:
+        p.append(f"> Faltan por generar: {', '.join(faltantes)}\n")
+
+    for i, (archivo, descripcion) in enumerate(existentes, 1):
+        p.append(f"### 5.{i} · {archivo}\n")
+        p.append(f"{descripcion}\n")
+        p.append(f"![{archivo}](capturas/{archivo})\n")
 
     p.append("---\n")
     p.append("## 6. Pruebas automatizadas\n")

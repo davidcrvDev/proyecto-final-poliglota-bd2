@@ -1,0 +1,105 @@
+1
+00:00:02,000 --> 00:00:10,800
+Este es el proyecto final de Bases de Datos Dos: una aplicación web que
+orquesta un flujo de seis agentes sobre contenedores Docker.
+
+2
+00:00:11,000 --> 00:00:18,600
+Arriba, el semáforo: los cinco motores corriendo. Cargo un script que
+trae tres errores sembrados a propósito.
+
+3
+00:00:19,000 --> 00:00:26,800
+Dos de sintaxis, y uno semántico: una llave foránea que apunta a una
+tabla que no existe. Pido cinco registros por tabla.
+
+4
+00:00:27,200 --> 00:00:43,200
+Fase uno. Lo primero es detectar el dialecto. Los patrones están
+ponderados, y se evalúan sobre el script desnudo: sin comentarios y con
+las cadenas vaciadas, para que una palabra clave dentro de un comentario
+no sume puntos falsos.
+
+5
+00:00:43,600 --> 00:00:51,600
+Y fíjense en que la página no se congela: el pipeline corre en un hilo
+aparte y los eventos van llegando conforme ocurren.
+
+6
+00:00:52,000 --> 00:01:13,200
+Aquí está la idea central. El primer verificador es sqlglot: encuentra
+el error de sintaxis y dispara al agente. El segundo verificador es el
+motor real: el DDL se ejecuta de verdad contra el contenedor, dentro de
+una transacción que después se deshace con rollback. Ahí cae el error
+semántico.
+
+7
+00:01:13,600 --> 00:01:31,200
+Fase dos: el esquema no se adivina leyendo el script, se le pregunta al
+motor. Fase tres: el orden de inserción lo calcula el código con el
+algoritmo de Kahn, y el conteo se verifica con un SELECT COUNT. Pipeline
+completado.
+
+8
+00:01:31,800 --> 00:01:44,000
+Este es el visor de auditoría. El puntaje con el que decidió el motor, y
+cada patrón con su peso. El script no parsea en ningún dialecto y aun
+así lo clasifica bien.
+
+9
+00:01:44,500 --> 00:01:57,000
+El script original frente al corregido por el agente, con su enlace de
+descarga. Y las tablas con sus llaves primarias y foráneas, leídas del
+catálogo del motor.
+
+10
+00:01:57,500 --> 00:02:09,800
+Pedí cinco registros por tabla y hay cinco en cada una. Esa cifra no la
+dice el agente: sale de consultarle a la base.
+
+11
+00:02:10,200 --> 00:02:24,000
+Y aquí la justificación de modelado de los tres agentes NoSQL: qué
+embebió Mongo, qué claves de partición eligió Cassandra, y cómo armó el
+grafo Neo4j.
+
+12
+00:02:29,000 --> 00:02:49,500
+Ahora verificamos fuera de la aplicación. Esto es Neo4j Browser,
+conectándose a la instancia que corre en Docker.
+
+13
+00:02:52,800 --> 00:03:04,200
+Pido el grafo completo con un MATCH de todos los nodos y relaciones.
+
+14
+00:03:05,000 --> 00:03:21,500
+Quince nodos y diez relaciones. Cada entidad del modelo relacional se
+convirtió en un nodo con su etiqueta: Dueño, Mascota e Historial de
+citas.
+
+15
+00:03:22,200 --> 00:03:31,500
+Y cada llave foránea, en una relación dirigida. El mismo dato que está
+en PostgreSQL, ahora navegable como grafo.
+
+16
+00:03:33,000 --> 00:03:43,000
+Por último, la verificación desde la terminal. Los seis servicios en
+Docker, todos saludables.
+
+17
+00:03:43,800 --> 00:04:03,500
+PostgreSQL, el origen: las tres tablas que creó el script ya corregido,
+y sus filas reales, con nombres y ciudades coherentes.
+
+18
+00:04:04,200 --> 00:04:16,500
+MongoDB. Y este documento prueba la decisión de modelado: el agente
+embebió las mascotas dentro del dueño, y dentro de cada mascota, su
+historial de citas.
+
+19
+00:04:17,200 --> 00:04:29,500
+Y Cassandra, desnormalizado: el dueño se repite junto a cada mascota,
+porque aquí no hay JOIN. Los cuatro destinos verificados. Gracias.

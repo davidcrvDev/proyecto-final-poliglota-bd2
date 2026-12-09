@@ -39,3 +39,6 @@ desktop.ini
 
 # Material en bruto del video: pesa mucho y se regenera con los scripts de video/
 video/bruto/
+
+# Teleprompter: archivo de trabajo para locutar, se regenera con video/guion.py
+video/final/demostracion_TELEPROMPTER.mp4

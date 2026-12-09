@@ -1,157 +1,51 @@
-# Guion de voz — sincronizado con el video
+# Guion de voz — cronometrado al segundo
 
-**Archivo:** `video/final/demostracion_proyecto_final_BD2.mp4`
-**Duración:** 4 min 30 s · 1280×720 · 30 fps · sin audio
+**Video:** `video/final/demostracion_proyecto_final_BD2.mp4` · 4 min 31 s · 1280×720 · sin audio
 
-El video ya está grabado y **lleva rótulos en pantalla** (abajo a la izquierda) que marcan cada
-sección. Úsalos como señal para entrar: no hace falta cronómetro, basta con que empieces a
-hablar cuando aparezca el rótulo indicado.
+> Este archivo se genera con `python video/guion.py` desde la misma tabla que produce los subtítulos, así que **nunca pueden desincronizarse**. Los tiempos salen de medir los cambios de rótulo fotograma a fotograma, no de estimarlos.
 
-Los tiempos están medidos sobre el archivo final. Hay margen de sobra: el texto completo son
-unas 600 palabras, que a ritmo normal son ~4 minutos sobre 4:30 de video.
+## La forma cómoda de grabar
 
-> **Consejo de grabación:** lee una vez el guion completo en voz alta antes de grabar, y deja
-> medio segundo de silencio entre bloques. Si te adelantas, calla y espera al siguiente rótulo;
-> los silencios no se notan, los atropellos sí.
+No intentes seguir un cronómetro. Tienes dos ayudas:
 
----
+1. **`video/final/demostracion_TELEPROMPTER.mp4`** — el mismo video con el guion escrito en una barra inferior. Lo reproduces, lees lo que aparece, y ya está sincronizado. Es un archivo de trabajo, no el entregable.
 
-## BLOQUE 1 — La aplicación (0:00 – 2:25)
+2. **`docs/guion_video.srt`** — subtítulos para cargar sobre el video original en VLC o en el Reproductor de Windows, si prefieres ver la imagen limpia.
 
-### 0:00 – 0:12 · *rótulo: «Proyecto Final · Persistencia Políglota con Agentes de IA»*
-
-> «Este es el proyecto final de Bases de Datos II. Es una aplicación web que orquesta un flujo
-> de seis agentes sobre contenedores Docker. Arriba se ve el semáforo: los cinco motores
-> —PostgreSQL, MySQL, MongoDB, Cassandra y Neo4j— están corriendo y respondiendo. A la derecha,
-> el modelo de inteligencia artificial que está atendiendo en este momento.»
-
-### 0:12 – 0:24 · *rótulo: «Cargamos un script que trae errores a propósito»*
-
-> «Cargo un script que tiene errores sembrados. Tres, para ser exactos: dos de sintaxis
-> —una coma que falta y un paréntesis sin cerrar— y uno **semántico**: una llave foránea que
-> apunta a una tabla que no existe en el script.»
-
-### 0:24 – 0:30 · *rótulo: «Dos errores de sintaxis y uno SEMÁNTICO…»*
-
-> «Ese tercero es el interesante, porque está perfectamente escrito. Un parser lo acepta sin
-> quejarse. Solo un motor de base de datos puede detectarlo.»
-
-### 0:30 – 0:40 · *rótulo: «Lanzamos el flujo completo: seis agentes en secuencia»*
-
-> «Pido cinco registros por tabla —el campo solo acepta de uno a cincuenta, y eso se valida
-> también en el servidor, no solo en el formulario— y lanzo el flujo completo.»
-
-### 0:40 – 0:52 · *rótulo: «FASE 1 · Detección del dialecto y los dos verificadores»*
-
-> «Fíjense en que la página no se congela: el pipeline corre en un hilo aparte y el navegador
-> va recibiendo los eventos conforme ocurren. Lo primero es detectar el dialecto. Los patrones
-> están **ponderados** y se evalúan sobre el script desnudo, sin comentarios y con las cadenas
-> vaciadas, para que una palabra clave dentro de un comentario no sume puntos falsos.»
-
-### 0:52 – 1:04 · *rótulo: «sqlglot dice "está bien escrito"…»*
-
-> «Y aquí está la idea central del proyecto. El primer verificador es `sqlglot`: encuentra el
-> error de sintaxis y dispara al agente, que lo corrige. El segundo verificador es el motor
-> real: el DDL se ejecuta de verdad contra el contenedor, dentro de una transacción que después
-> se deshace con ROLLBACK. Ahí es donde cae el error semántico.»
-
-### 1:04 – 1:18 · *rótulo: «FASE 2 · El esquema se LEE de information_schema»*
-
-> «Fase dos: se despliega el esquema y se consulta `information_schema`. El esquema no se
-> adivina leyendo el texto del script; **se le pregunta al motor**: tablas, tipos, llaves
-> primarias y foráneas reales.»
-
-### 1:18 – 1:30 · *rótulo: «FASE 3 · Orden topológico… y conteo EXACTO verificado»*
-
-> «Fase tres, el poblado. Dos cosas que no se le dejan al prompt. Una: el orden de inserción lo
-> calcula el código con el algoritmo de Kahn sobre las llaves foráneas reales. Dos: después de
-> insertar se hace un SELECT COUNT, y si falta alguna fila se vuelve a pedir solo el déficit.»
-
-### 1:30 – 1:42 · *rótulo: «Pipeline completado…»*
-
-> «Las fases cuatro, cinco y seis migran a MongoDB, Cassandra y Neo4j. Pipeline completado: los
-> cinco motores quedaron poblados a partir de un único script que llegó roto.»
-
-### 1:42 – 1:55 · *rótulo: «Patrones PONDERADOS y el puntaje…»*
-
-> «Ahora el visor de auditoría. Aquí está el puntaje con el que decidió el motor, y los patrones
-> que encontró con su peso. Noten que el script no parsea en ningún dialecto, así que el
-> desempate queda neutralizado y aun así lo clasifica bien, solo con los patrones léxicos.»
-
-### 1:55 – 2:05 · *rótulo: «El script original frente al corregido por el agente»*
-
-> «El script original frente al corregido. Desde aquí se puede descargar.»
-
-### 2:05 – 2:15 · *rótulo: «Tablas, llaves primarias y foráneas verificadas en el motor real»*
-
-> «Las tablas con sus llaves primarias y foráneas, sus tipos y qué columnas genera el motor
-> solo. Todo leído del catálogo.»
-
-### 2:15 – 2:25 · *rótulos: «Conteo EXACTO…» y «La justificación de modelado…»*
-
-> «Pedí cinco por tabla y hay cinco en cada una, y esa cifra sale de consultarle a la base.
-> Y aquí, la justificación de modelado que entregó cada agente NoSQL.»
+Son **482 palabras** repartidas en 19 intervenciones, a 116 palabras por minuto: un ritmo tranquilo, con pausas entre bloque y bloque. No hay que correr.
 
 ---
 
-## BLOQUE 2 — Neo4j Browser (2:25 – 3:32)
+## El guion
 
-### 2:25 – 2:52 · *rótulo: «Nos conectamos a la instancia que corre en Docker»*
+| # | Entra | Sale | Qué decir |
+|---|---|---|---|
+| 1 | **0:02.00** | 0:10.80 | Este es el proyecto final de Bases de Datos Dos: una aplicación web que orquesta un flujo de seis agentes sobre contenedores Docker. |
+| 2 | **0:11.00** | 0:18.60 | Arriba, el semáforo: los cinco motores corriendo. Cargo un script que trae tres errores sembrados a propósito. |
+| 3 | **0:19.00** | 0:26.80 | Dos de sintaxis, y uno semántico: una llave foránea que apunta a una tabla que no existe. Pido cinco registros por tabla. |
+| 4 | **0:27.20** | 0:43.20 | Fase uno. Lo primero es detectar el dialecto. Los patrones están ponderados, y se evalúan sobre el script desnudo: sin comentarios y con las cadenas vaciadas, para que una palabra clave dentro de un comentario no sume puntos falsos. |
+| 5 | **0:43.60** | 0:51.60 | Y fíjense en que la página no se congela: el pipeline corre en un hilo aparte y los eventos van llegando conforme ocurren. |
+| 6 | **0:52.00** | 1:13.20 | Aquí está la idea central. El primer verificador es sqlglot: encuentra el error de sintaxis y dispara al agente. El segundo verificador es el motor real: el DDL se ejecuta de verdad contra el contenedor, dentro de una transacción que después se deshace con rollback. Ahí cae el error semántico. |
+| 7 | **1:13.60** | 1:31.20 | Fase dos: el esquema no se adivina leyendo el script, se le pregunta al motor. Fase tres: el orden de inserción lo calcula el código con el algoritmo de Kahn, y el conteo se verifica con un SELECT COUNT. Pipeline completado. |
+| 8 | **1:31.80** | 1:44.00 | Este es el visor de auditoría. El puntaje con el que decidió el motor, y cada patrón con su peso. El script no parsea en ningún dialecto y aun así lo clasifica bien. |
+| 9 | **1:44.50** | 1:57.00 | El script original frente al corregido por el agente, con su enlace de descarga. Y las tablas con sus llaves primarias y foráneas, leídas del catálogo del motor. |
+| 10 | **1:57.50** | 2:09.80 | Pedí cinco registros por tabla y hay cinco en cada una. Esa cifra no la dice el agente: sale de consultarle a la base. |
+| 11 | **2:10.20** | 2:24.00 | Y aquí la justificación de modelado de los tres agentes NoSQL: qué embebió Mongo, qué claves de partición eligió Cassandra, y cómo armó el grafo Neo4j. |
+| 12 | **2:29.00** | 2:49.50 | Ahora verificamos fuera de la aplicación. Esto es Neo4j Browser, conectándose a la instancia que corre en Docker. |
+| 13 | **2:52.80** | 3:04.20 | Pido el grafo completo con un MATCH de todos los nodos y relaciones. |
+| 14 | **3:05.00** | 3:21.50 | Quince nodos y diez relaciones. Cada entidad del modelo relacional se convirtió en un nodo con su etiqueta: Dueño, Mascota e Historial de citas. |
+| 15 | **3:22.20** | 3:31.50 | Y cada llave foránea, en una relación dirigida. El mismo dato que está en PostgreSQL, ahora navegable como grafo. |
+| 16 | **3:33.00** | 3:43.00 | Por último, la verificación desde la terminal. Los seis servicios en Docker, todos saludables. |
+| 17 | **3:43.80** | 4:03.50 | PostgreSQL, el origen: las tres tablas que creó el script ya corregido, y sus filas reales, con nombres y ciudades coherentes. |
+| 18 | **4:04.20** | 4:16.50 | MongoDB. Y este documento prueba la decisión de modelado: el agente embebió las mascotas dentro del dueño, y dentro de cada mascota, su historial de citas. |
+| 19 | **4:17.20** | 4:29.50 | Y Cassandra, desnormalizado: el dueño se repite junto a cada mascota, porque aquí no hay JOIN. Los cuatro destinos verificados. Gracias. |
 
-> «Pasamos a verificar fuera de la aplicación. Esto es Neo4j Browser, conectándose a la
-> instancia que corre en Docker.»
-
-### 2:52 – 3:06 · *rótulo: «MATCH (n)-[r]->(m) RETURN n, r, m»*
-
-> «Pido el grafo completo.»
-
-### 3:06 – 3:20 · *rótulo: «Cada entidad del modelo relacional es un nodo con su etiqueta»*
-
-> «Quince nodos y diez relaciones. Cada entidad del modelo relacional se convirtió en un nodo
-> con su etiqueta: Dueño, Mascota e HistorialCita.»
-
-### 3:20 – 3:32 · *rótulo: «Y cada llave foránea es una relación dirigida…»*
-
-> «Y cada llave foránea es una relación dirigida. El mismo dato que está en PostgreSQL, ahora
-> navegable como grafo. Si el esquema tuviera una tabla puente de muchos a muchos, el agente la
-> convertiría en una sola relación, no en un nodo.»
-
----
-
-## BLOQUE 3 — Verificación en los motores (3:32 – 4:30)
-
-> Este bloque es una **terminal real**, grabada de la pantalla. Lo que marca las secciones aquí
-> no es un rótulo flotante sino el encabezado en cian que imprime la propia consola.
-
-### 3:32 – 3:46 · *en pantalla: `=== Los seis servicios en Docker ===`*
-
-> «Por último, la verificación consultando directamente a cada motor, desde la terminal. Los
-> seis servicios en Docker, todos saludables.»
-
-### 3:46 – 4:02 · *en pantalla: `=== PostgreSQL - el origen relacional ===`*
-
-> «PostgreSQL, el origen: las tres tablas que creó el script ya corregido, y sus filas reales.»
-
-### 4:02 – 4:18 · *en pantalla: `=== MongoDB - modelo documental ===`*
-
-> «MongoDB. Y este documento es la prueba de la decisión de modelado: el agente embebió las
-> mascotas dentro del dueño, y dentro de cada mascota, su historial de citas. No copió tabla por
-> tabla, que sería traducir en vez de modelar.»
-
-### 4:18 – 4:30 · *en pantalla: `=== Apache Cassandra - modelo columnar ===`*
-
-> «Y Cassandra, con sus tablas orientadas a consultas y los datos desnormalizados: aquí se ve el
-> nombre del dueño repetido a propósito junto a cada mascota, porque en Cassandra no hay JOIN.
-> Los cuatro destinos verificados. Todo esto se levanta con un solo `docker compose up`.
-> Gracias.»
 
 ---
 
-## Cómo se grabó este video
+## Cómo se grabó
 
-Transparencia para que sepas qué estás entregando:
-
-Los tres bloques son grabación real. Ninguno está simulado.
+Los tres bloques son grabación real. Ninguno está simulado ni recreado.
 
 | Bloque | Técnica | Qué se ve |
 |---|---|---|
@@ -159,16 +53,16 @@ Los tres bloques son grabación real. Ninguno está simulado.
 | 2 · Neo4j Browser | Grabación nativa del navegador con Playwright | Conexión y consulta **reales** contra el contenedor de Neo4j |
 | 3 · Verificación | **Captura de pantalla** de una consola de Windows Terminal | Ejecución en vivo de `docker compose ps`, `psql`, `mongosh` y `cqlsh` |
 
-En el bloque 3 se graba **únicamente el rectángulo de esa ventana**, no el escritorio: ninguna
-otra cosa de la pantalla entra en el video.
+En el bloque 3 se graba únicamente el rectángulo de esa ventana, no el escritorio.
 
-Para regrabarlo todo desde cero:
+Para regenerarlo todo:
 
 ```bash
 python video/grabar_app.py      # bloque 1 · la aplicación
 python video/grabar_neo4j.py    # bloque 2 · Neo4j Browser
 .\video\grabar_terminal.ps1     # bloque 3 · terminal real (PowerShell)
 python video/montar.py          # une los tres y produce el MP4 final
+python video/guion.py           # regenera este guion, el .srt y el teleprompter
 ```
 
 ---
