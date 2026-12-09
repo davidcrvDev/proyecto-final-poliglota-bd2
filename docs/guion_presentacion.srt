@@ -1,0 +1,64 @@
+1
+00:00:01,500 --> 00:00:08,600
+Buenas. Este es el proyecto final de Bases de Datos Dos: persistencia
+políglota con agentes de inteligencia artificial.
+
+2
+00:00:09,000 --> 00:00:16,600
+Cinco motores conviviendo. PostgreSQL y MySQL como origen relacional, y
+MongoDB, Cassandra y Neo4j como destinos.
+
+3
+00:00:19,000 --> 00:00:27,800
+La aplicación recibe un script SQL, con errores o sin ellos, y lo lleva
+hasta los tres paradigmas NoSQL.
+
+4
+00:00:28,300 --> 00:00:38,300
+Son seis fases en secuencia. Cinco llevan agente. La segunda no: ahí el
+código despliega el esquema y lo lee del catálogo del motor.
+
+5
+00:00:38,800 --> 00:00:45,800
+Y no son seis modelos distintos: es uno solo, invocado en cinco momentos
+con prompts distintos.
+
+6
+00:00:48,200 --> 00:00:56,800
+Esta es la idea que sostiene todo el proyecto. El modelo propone, pero
+nunca tiene la última palabra.
+
+7
+00:00:57,300 --> 00:01:06,300
+Primero sqlglot comprueba que esté bien escrito. Después el motor real
+comprueba que se pueda crear de verdad.
+
+8
+00:01:06,800 --> 00:01:12,000
+Y la prueba no deja rastro: PostgreSQL con rollback, MySQL con una base
+temporal.
+
+9
+00:01:14,200 --> 00:01:22,800
+El mismo dato se puede pensar de tres formas, y cada agente decide cuál
+le conviene.
+
+10
+00:01:23,300 --> 00:01:32,300
+En Mongo la mascota vive dentro del dueño. En Cassandra el dueño se
+repite a propósito, porque ahí no hay JOIN.
+
+11
+00:01:32,800 --> 00:01:38,200
+Y en Neo4j la llave foránea deja de ser una columna: pasa a ser la
+relación.
+
+12
+00:01:40,400 --> 00:01:49,400
+El resultado: seis servicios en Docker, el conteo exacto de registros
+verificado contra el motor, y cuarenta y nueve pruebas en verde.
+
+13
+00:01:49,900 --> 00:01:59,600
+Y todo se levanta con un solo comando. Sin instalar Python ni nada más:
+solo Docker. Muchas gracias.

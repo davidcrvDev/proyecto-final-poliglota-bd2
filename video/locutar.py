@@ -11,9 +11,11 @@ Por que un servidor y no abrir el HTML a pelo: el navegador solo da acceso al
 microfono en un contexto seguro, y file:// no lo es. http://localhost si.
 
 Uso:
-    python video/locutar.py
+    python video/locutar.py                        la demostracion
+    python video/locutar.py --pieza presentacion   las diapositivas
 """
 
+import argparse
 import http.server
 import json
 import socketserver
@@ -24,19 +26,27 @@ from functools import partial
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
+if str(RAIZ / "video") not in sys.path:
+    sys.path.insert(0, str(RAIZ / "video"))
+
+from piezas import PIEZAS, obtener  # noqa: E402
+
 PUERTO = 8800
 PAGINA = f"http://localhost:{PUERTO}/video/locutar/index.html"
 
 
-def escribir_guion() -> int:
-    """Vuelca la tabla del guion a JSON para que la lea la pagina."""
-    sys.path.insert(0, str(RAIZ / "video"))
-    from guion import GUION  # noqa: E402
-
-    datos = [{"inicio": i, "fin": f, "texto": t} for i, f, t in GUION]
-    destino = RAIZ / "video" / "locutar" / "guion.json"
+def escribir_pieza(nombre: str) -> dict:
+    """Vuelca la pieza elegida a JSON para que la lea la pagina."""
+    pieza = obtener(nombre)
+    datos = {
+        "nombre": nombre,
+        "titulo": pieza["titulo"],
+        "video": "/" + pieza["video"].relative_to(RAIZ).as_posix(),
+        "guion": [{"inicio": i, "fin": f, "texto": t} for i, f, t in pieza["guion"]],
+    }
+    destino = RAIZ / "video" / "locutar" / "pieza.json"
     destino.write_text(json.dumps(datos, ensure_ascii=False, indent=1), encoding="utf-8")
-    return len(datos)
+    return pieza
 
 
 class Silencioso(http.server.SimpleHTTPRequestHandler):
@@ -51,20 +61,22 @@ def main() -> int:
         except (AttributeError, ValueError):
             pass
 
-    video = RAIZ / "video" / "final" / "demostracion_proyecto_final_BD2.mp4"
-    if not video.exists():
-        print(f"Falta el video: {video}")
-        return 1
+    parser = argparse.ArgumentParser(description="Grabadora de voz sincronizada.")
+    parser.add_argument("--pieza", choices=list(PIEZAS), default="demo")
+    args = parser.parse_args()
 
-    n = escribir_guion()
+    pieza = escribir_pieza(args.pieza)
+    if not pieza["video"].exists():
+        print(f"Falta el video: {pieza['video']}")
+        return 1
 
     socketserver.TCPServer.allow_reuse_address = True
     manejador = partial(Silencioso, directory=str(RAIZ))
     with socketserver.TCPServer(("127.0.0.1", PUERTO), manejador) as servidor:
-        print("=" * 66)
-        print("  GRABADORA DE VOZ SINCRONIZADA")
-        print("=" * 66)
-        print(f"  {n} intervenciones cargadas")
+        print("=" * 68)
+        print(f"  GRABADORA DE VOZ · {pieza['titulo'].upper()}")
+        print("=" * 68)
+        print(f"  {len(pieza['guion'])} intervenciones · {pieza['video'].name}")
         print(f"  Abriendo {PAGINA}")
         print()
         print("  1. Autoriza el microfono cuando el navegador lo pida.")
@@ -72,8 +84,9 @@ def main() -> int:
         print("  3. Lee la frase grande conforme aparezca.")
         print("  4. Al final, 'Descargar el audio' y dejalo en video/bruto/.")
         print()
+        print(f"  Luego:  python video/poner_voz.py --pieza {args.pieza}")
         print("  Para cerrar el servidor: Ctrl+C en esta ventana.")
-        print("=" * 66)
+        print("=" * 68)
 
         threading.Timer(1.0, lambda: webbrowser.open(PAGINA)).start()
         try:

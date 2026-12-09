@@ -1,0 +1,72 @@
+{
+ "nombre": "presentacion",
+ "titulo": "Presentación de sustentación",
+ "video": "/video/final/presentacion_proyecto_final_BD2.mp4",
+ "guion": [
+  {
+   "inicio": 1.5,
+   "fin": 8.6,
+   "texto": "Buenas. Este es el proyecto final de Bases de Datos Dos: persistencia políglota con agentes de inteligencia artificial."
+  },
+  {
+   "inicio": 9.0,
+   "fin": 16.6,
+   "texto": "Cinco motores conviviendo. PostgreSQL y MySQL como origen relacional, y MongoDB, Cassandra y Neo4j como destinos."
+  },
+  {
+   "inicio": 19.0,
+   "fin": 27.8,
+   "texto": "La aplicación recibe un script SQL, con errores o sin ellos, y lo lleva hasta los tres paradigmas NoSQL."
+  },
+  {
+   "inicio": 28.3,
+   "fin": 38.3,
+   "texto": "Son seis fases en secuencia. Cinco llevan agente. La segunda no: ahí el código despliega el esquema y lo lee del catálogo del motor."
+  },
+  {
+   "inicio": 38.8,
+   "fin": 45.8,
+   "texto": "Y no son seis modelos distintos: es uno solo, invocado en cinco momentos con prompts distintos."
+  },
+  {
+   "inicio": 48.2,
+   "fin": 56.8,
+   "texto": "Esta es la idea que sostiene todo el proyecto. El modelo propone, pero nunca tiene la última palabra."
+  },
+  {
+   "inicio": 57.3,
+   "fin": 66.3,
+   "texto": "Primero sqlglot comprueba que esté bien escrito. Después el motor real comprueba que se pueda crear de verdad."
+  },
+  {
+   "inicio": 66.8,
+   "fin": 72.0,
+   "texto": "Y la prueba no deja rastro: PostgreSQL con rollback, MySQL con una base temporal."
+  },
+  {
+   "inicio": 74.2,
+   "fin": 82.8,
+   "texto": "El mismo dato se puede pensar de tres formas, y cada agente decide cuál le conviene."
+  },
+  {
+   "inicio": 83.3,
+   "fin": 92.3,
+   "texto": "En Mongo la mascota vive dentro del dueño. En Cassandra el dueño se repite a propósito, porque ahí no hay JOIN."
+  },
+  {
+   "inicio": 92.8,
+   "fin": 98.2,
+   "texto": "Y en Neo4j la llave foránea deja de ser una columna: pasa a ser la relación."
+  },
+  {
+   "inicio": 100.4,
+   "fin": 109.4,
+   "texto": "El resultado: seis servicios en Docker, el conteo exacto de registros verificado contra el motor, y cuarenta y nueve pruebas en verde."
+  },
+  {
+   "inicio": 109.9,
+   "fin": 119.6,
+   "texto": "Y todo se levanta con un solo comando. Sin instalar Python ni nada más: solo Docker. Muchas gracias."
+  }
+ ]
+}

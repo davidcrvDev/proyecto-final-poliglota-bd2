@@ -1,18 +1,18 @@
-# Guion de voz — cronometrado al segundo
+# Guion de voz — Demostración del sistema
 
-**Video:** `video/final/demostracion_proyecto_final_BD2.mp4` · 4 min 31 s · 1280×720 · sin audio
+**Video:** `video/final/demostracion_proyecto_final_BD2.mp4` · 4 min 31 s · sin audio
 
-> Este archivo se genera con `python video/guion.py` desde la misma tabla que produce los subtítulos, así que **nunca pueden desincronizarse**. Los tiempos salen de medir los cambios de rótulo fotograma a fotograma, no de estimarlos.
+> Se genera con `python video/guion.py` desde la misma tabla que produce los subtítulos, así que **nunca pueden desincronizarse**.
 
-## La forma cómoda de grabar
+## Cómo grabar
 
-No intentes seguir un cronómetro. Tienes dos ayudas:
+1. **`demostracion_TELEPROMPTER.mp4`** — el mismo video con el guion escrito abajo. Lo reproduces, lees lo que aparece, y ya está sincronizado.
 
-1. **`video/final/demostracion_TELEPROMPTER.mp4`** — el mismo video con el guion escrito en una barra inferior. Lo reproduces, lees lo que aparece, y ya está sincronizado. Es un archivo de trabajo, no el entregable.
+2. **`guion_video.srt`** — subtítulos para cargar sobre el video limpio.
 
-2. **`docs/guion_video.srt`** — subtítulos para cargar sobre el video original en VLC o en el Reproductor de Windows, si prefieres ver la imagen limpia.
+3. **`python video/locutar.py --pieza demo`** — graba tu voz sincronizada con la imagen; luego `python video/poner_voz.py --pieza demo` la pega.
 
-Son **482 palabras** repartidas en 19 intervenciones, a 116 palabras por minuto: un ritmo tranquilo, con pausas entre bloque y bloque. No hay que correr.
+Son **482 palabras** en 19 intervenciones, a 116 palabras por minuto. Ritmo tranquilo.
 
 ---
 
@@ -49,20 +49,17 @@ Los tres bloques son grabación real. Ninguno está simulado ni recreado.
 
 | Bloque | Técnica | Qué se ve |
 |---|---|---|
-| 1 · La aplicación | Grabación nativa del navegador con Playwright | Una ejecución **real y completa** del pipeline, con sus seis fases |
-| 2 · Neo4j Browser | Grabación nativa del navegador con Playwright | Conexión y consulta **reales** contra el contenedor de Neo4j |
+| 1 · La aplicación | Grabación nativa del navegador con Playwright | Una ejecución **real y completa** del pipeline |
+| 2 · Neo4j Browser | Grabación nativa del navegador con Playwright | Conexión y consulta **reales** contra el contenedor |
 | 3 · Verificación | **Captura de pantalla** de una consola de Windows Terminal | Ejecución en vivo de `docker compose ps`, `psql`, `mongosh` y `cqlsh` |
 
-En el bloque 3 se graba únicamente el rectángulo de esa ventana, no el escritorio.
-
-Para regenerarlo todo:
+Para regenerarlo:
 
 ```bash
-python video/grabar_app.py      # bloque 1 · la aplicación
-python video/grabar_neo4j.py    # bloque 2 · Neo4j Browser
-.\video\grabar_terminal.ps1     # bloque 3 · terminal real (PowerShell)
-python video/montar.py          # une los tres y produce el MP4 final
-python video/guion.py           # regenera este guion, el .srt y el teleprompter
+python video/grabar_app.py      # bloque 1
+python video/grabar_neo4j.py    # bloque 2
+.\video\grabar_terminal.ps1     # bloque 3
+python video/montar.py          # une los tres
 ```
 
 ---
@@ -74,22 +71,28 @@ El lazo cerrado. El modelo propone y una herramienta determinista dispone: `sqlg
 cada corrección, el motor real revalida el DDL, el `SELECT COUNT(*)` revalida el poblado y el
 conteo final revalida las tres migraciones. El modelo nunca tiene la última palabra.
 
+**«¿Cuántos agentes tiene?»**
+Seis fases, cinco agentes, un solo modelo. La fase 2 no llama al modelo: despliega el DDL y lee
+`information_schema`. Y van en secuencia, no en paralelo: cada fase necesita lo que produjo la
+anterior.
+
 **«¿Por qué dos verificadores y no uno?»**
 Porque validan cosas distintas. `sqlglot` valida sintaxis sin conectarse a nada. El motor valida
-semántica: que el tipo exista, que la tabla referenciada exista, que la longitud sea válida. Un
-script puede pasar el primero y fallar el segundo — es justo el caso del ejemplo del video.
+semántica: que el tipo exista, que la tabla referenciada exista, que la longitud sea válida.
+PostgreSQL deshace la prueba con `ROLLBACK`; MySQL no puede, porque su DDL hace *commit*
+implícito, así que usa una base temporal que elimina al terminar.
 
 **«¿Qué pasa si se acaba la cuota de Gemini en plena demostración?»**
 Hay una cascada de proveedores en `agentes/llm.py`. Ante un 429 o un 404 rota primero de modelo
-dentro de Gemini y después de proveedor. De hecho, en el video se ve corriendo
+dentro de Gemini y después de proveedor. De hecho, en el video de la demo se ve corriendo
 `gemini-3.1-flash-lite`: el modelo principal se había quedado sin cuota y el sistema bajó solo
 al siguiente, sin que el pipeline se enterara.
 
-**«¿Por qué en Neo4j el Cypher lo genera el código y no el modelo?»**
-Porque los nodos son uno a uno con filas que ya están verificadas en el motor SQL. Pedirle al
-modelo que reescriba esos datos solo añadiría una oportunidad de inventarlos. El criterio de
-modelado sigue siendo suyo: él decide etiquetas, tipos de relación, sentido y qué tablas son
-puentes.
+**«¿Los datos en NoSQL los inventa el modelo?»**
+En MongoDB y Cassandra el agente produce los documentos y los `INSERT`, sí — a partir de los
+registros reales que se leyeron del motor SQL. En Neo4j no: ahí el código construye el grafo
+directamente desde esas filas. En los tres casos, al terminar se cuenta **consultando a cada
+motor**, no creyendo lo que el agente dijo que hizo.
 
 **«¿Y si ejecuto el mismo script dos veces?»**
 Funciona. `limpiar_esquema()` vacía el sandbox antes de cada despliegue, y la prueba del segundo

@@ -69,14 +69,14 @@
 <header>
   <div>
     <h1>Grabar la voz del video</h1>
-    <p>El audio se graba sincronizado con la imagen. No tienes que cuadrar nada después.</p>
+    <p id="subtitulo">Cargando…</p>
   </div>
   <div class="estado"><span class="punto" id="punto"></span><span id="estado">Listo para grabar</span></div>
 </header>
 
 <main>
   <div class="izq">
-    <video id="video" src="/video/final/demostracion_proyecto_final_BD2.mp4" preload="auto"></video>
+    <video id="video" preload="auto"></video>
     <div class="linea espera" id="linea">Pulsa «Empezar a grabar». Habrá una cuenta atrás de 3 segundos antes de que arranque el video.</div>
     <div class="siguiente" id="siguiente"></div>
   </div>
@@ -109,11 +109,14 @@
 <script>
 const $ = s => document.querySelector(s);
 const video = $('#video');
-let GUION = [], grabadora = null, trozos = [], urlAudio = null, desfase = 0;
+let GUION = [], PIEZA = 'demo', grabadora = null, trozos = [], urlAudio = null, desfase = 0;
 
-fetch('/video/locutar/guion.json').then(r => r.json()).then(g => {
-  GUION = g;
-  $('#guion').innerHTML = g.map((x,i) =>
+fetch('/video/locutar/pieza.json?v=' + Date.now()).then(r => r.json()).then(p => {
+  GUION = p.guion; PIEZA = p.nombre;
+  video.src = p.video;
+  document.title = 'Grabar la voz · ' + p.titulo;
+  $('#subtitulo').textContent = p.titulo + ' · ' + p.guion.length + ' intervenciones';
+  $('#guion').innerHTML = p.guion.map((x,i) =>
     `<div data-i="${i}"><b>${reloj(x.inicio)}</b> &nbsp;${x.texto}</div>`).join('');
 });
 
@@ -217,7 +220,7 @@ $('#btnDescargar').addEventListener('click', () => {
   if (!urlAudio) return;
   const a = document.createElement('a');
   a.href = urlAudio;
-  a.download = `voz_desfase${Math.round(desfase)}ms.webm`;
+  a.download = `voz_${PIEZA}_desfase${Math.round(desfase)}ms.webm`;
   a.click();
 });
 </script>
