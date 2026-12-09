@@ -13,10 +13,14 @@
 
 **Repositorio:** <https://github.com/davidcrvDev/proyecto-final-poliglota-bd2>
 
-**Video demostrativo (4 min 30 s):**
-[`video/final/demostracion_proyecto_final_BD2.mp4`](video/final/demostracion_proyecto_final_BD2.mp4)
+**Videos (con narración):**
 
-Guion de voz sincronizado: [`docs/guion_video.md`](docs/guion_video.md)
+| | Duración | Archivo |
+|---|---|---|
+| Demostración del sistema | 4:30 | [`video/final/demostracion_CON_VOZ.mp4`](video/final/demostracion_CON_VOZ.mp4) |
+| Presentación de sustentación | 2:01 | [`video/final/presentacion_CON_VOZ.mp4`](video/final/presentacion_CON_VOZ.mp4) |
+
+Guiones de voz: [demostración](docs/guion_video.md) · [presentación](docs/guion_presentacion.md)
 
 **Informe técnico de evidencias:**
 [`docs/informe_tecnico.pdf`](docs/informe_tecnico.pdf) · también en

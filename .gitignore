@@ -43,6 +43,5 @@ video/bruto/
 # Teleprompter: archivo de trabajo para locutar, se regenera con video/guion.py
 video/final/*_TELEPROMPTER.mp4
 
-# Audio grabado y videos ya locutados (se regeneran con video/poner_voz.py)
+# Audio en bruto de las tomas de voz (los videos locutados SI se versionan)
 video/bruto/voz*
-video/final/*_CON_VOZ.mp4
