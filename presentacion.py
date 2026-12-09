@@ -69,6 +69,7 @@ h2{font-size:62px;line-height:1.1;margin-bottom:56px;letter-spacing:-.8px}
 .morado{color:var(--morado);border-color:var(--morado)}
 .ambar{color:var(--ambar);border-color:var(--ambar)}
 .rojo{color:var(--rojo);border-color:var(--rojo)}
+.gris{color:#8da0bd;border-color:#4a5c78}
 .cmd{font-family:Consolas,monospace;font-size:40px;color:var(--verde);
    background:#0a1019;border:2px solid var(--borde);border-radius:16px;
    padding:28px 44px;display:inline-block}
@@ -97,21 +98,37 @@ def diapositivas() -> list:
       <div style="margin-top:84px">{motores}</div>
       {pie(1)}</div>"""
 
+    # Las seis fases, con su etiqueta. 'agente' marca cuales llaman al modelo:
+    # la fase 2 no lo hace, es codigo determinista que consulta el catalogo.
+    fases = [
+        ("1", "corrige", "azul", True),
+        ("2", "inspecciona", "gris", False),
+        ("3", "puebla", "azul", True),
+        ("4", "MongoDB", "verde", True),
+        ("5", "Cassandra", "ambar", True),
+        ("6", "Neo4j", "morado", True),
+    ]
+    bolas = "".join(
+        f'<div class="motor" style="gap:11px">'
+        f'<div class="bola {color}" style="width:96px;height:96px;font-size:36px;'
+        f'{"border-style:dashed;" if not agente else ""}">{n}</div>'
+        f'<span style="font-size:21px;font-weight:600">{etq}</span>'
+        f'<span style="font-size:16px;color:{"#6f82a0" if not agente else "#8da0bd"}">'
+        f'{"determinista" if not agente else "agente"}</span></div>'
+        for n, etq, color, agente in fases
+    )
+
     d2 = f"""<div class="d">
-      <h2>Un script SQL roto entra.<br>Cinco motores salen poblados.</h2>
-      <div class="fila" style="gap:38px">
-        <div class="motor"><div class="bola rojo">📄</div><span>SQL con errores</span></div>
+      <h2>Entra un script SQL.<br>Salen cinco motores poblados.</h2>
+      <div class="fila" style="gap:40px">
+        <div class="motor"><div class="bola rojo">📄</div>
+          <span>.sql</span>
+          <span style="font-size:17px;color:#6f82a0">con errores o sin ellos</span></div>
         <div class="flecha">→</div>
-        <div style="display:flex;flex-direction:column;align-items:center;gap:18px">
-          <div style="display:flex;gap:14px">
-            <div class="bola azul" style="width:92px;height:92px;font-size:34px">1</div>
-            <div class="bola azul" style="width:92px;height:92px;font-size:34px">2</div>
-            <div class="bola azul" style="width:92px;height:92px;font-size:34px">3</div>
-            <div class="bola verde" style="width:92px;height:92px;font-size:34px">4</div>
-            <div class="bola ambar" style="width:92px;height:92px;font-size:34px">5</div>
-            <div class="bola morado" style="width:92px;height:92px;font-size:34px">6</div>
-          </div>
-          <span style="font-size:26px;color:var(--tenue)">seis agentes en secuencia</span>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:20px">
+          <div style="display:flex;gap:18px">{bolas}</div>
+          <span style="font-size:24px;color:var(--tenue)">
+            seis fases <b style="color:#8da0bd">en secuencia</b> · cinco con agente</span>
         </div>
         <div class="flecha">→</div>
         <div style="display:flex;flex-direction:column;gap:20px">
@@ -126,8 +143,9 @@ def diapositivas() -> list:
             <span>grafos</span></div>
         </div>
       </div>
-      <p class="sub" style="text-align:center;margin-top:70px">
-        Detecta el dialecto · corrige · despliega · puebla · migra</p>
+      <p class="sub" style="text-align:center;margin-top:60px">
+        Un solo modelo, llamado en cinco momentos distintos.
+        Cada fase alimenta a la siguiente con hechos ya verificados.</p>
       {pie(2)}</div>"""
 
     d3 = f"""<div class="d">
