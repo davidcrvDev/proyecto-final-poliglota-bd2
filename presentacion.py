@@ -158,10 +158,14 @@ def diapositivas() -> list:
         </div>
         <div class="tarjeta" style="border-color:var(--verde)">
           <div class="t verde">🗃️ &nbsp;El motor real</div>
-          <div class="c">«¿Se puede crear de verdad?»<br><br>Valida la <b>semántica</b>.<br>Ejecuta y hace rollback.</div>
+          <div class="c">«¿Se puede crear de verdad?»<br><br>Valida la <b>semántica</b>.<br>La prueba no deja rastro.</div>
         </div>
       </div>
-      <div style="text-align:center;margin-top:54px;font-size:30px;color:var(--tenue)">
+      <div style="text-align:center;margin-top:34px;font-size:22px;color:#6f82a0">
+        PostgreSQL deshace con <b style="color:#8da0bd">rollback</b> ·
+        MySQL usa una <b style="color:#8da0bd">base temporal</b>, porque su DDL no es transaccional
+      </div>
+      <div style="text-align:center;margin-top:30px;font-size:30px;color:var(--tenue)">
         error&nbsp; → &nbsp;<span class="morado">el agente corrige</span>&nbsp; → &nbsp;se vuelve a verificar&nbsp; ↻
       </div>
       {pie(3)}</div>"""
@@ -186,7 +190,8 @@ def diapositivas() -> list:
         </div>
       </div>
       <p class="sub" style="text-align:center;margin-top:56px">
-        Cada agente decide el modelo. El código garantiza los datos.</p>
+        Cada agente decide el modelo.
+        <b style="color:var(--verde)">El motor confirma el resultado.</b></p>
       {pie(4)}</div>"""
 
     d5 = f"""<div class="d">
